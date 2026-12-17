@@ -80,6 +80,8 @@ public final class VisualFeatures {
   add("footstep_trail","Footstep Trail","EFFECTS",c->"Косметический след при ходьбе");
   add("damage_flash","Damage Flash","EFFECTS",c->"Мягкая вспышка при получении урона");
   add("custom_health_bar","Custom Health Bar","VISUALS",c->"Изумрудная полоска здоровья");
+  add("armor_indicator","Armor Indicator","VISUALS",c->"Компактный индикатор брони");
+  add("hotbar_highlight","Hotbar Highlight","VISUALS",c->"Подсветка выбранного слота");
   add("pickup_sparkles","Pickup Sparkles","EFFECTS",c->"Искры при изменении инвентаря");
   // Every inventory slot gets its own live inspector (36 separate modules).
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
