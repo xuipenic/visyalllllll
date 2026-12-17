@@ -59,7 +59,7 @@ public class VisualsScreen extends Screen {
         return switch (id) {
             case "ambient_aura" -> "Аура частиц"; case "footstep_trail" -> "Следы при ходьбе";
             case "damage_flash" -> "Вспышка урона"; case "custom_health_bar" -> "Полоска здоровья";
-            case "pickup_sparkles" -> "Искры подбора";
+            case "pickup_sparkles" -> "Искры подбора"; case "armor_indicator" -> "Индикатор брони"; case "hotbar_highlight" -> "Подсветка хотбара";
             case "kill_emerald" -> "Emerald Burst"; case "kill_lightning" -> "Lightning Kill";
             case "kill_soul" -> "Soul Explosion"; case "kill_star" -> "Star Kill"; case "kill_fire" -> "Fire Ring";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
