@@ -25,6 +25,7 @@ public final class VisualSettings {
     public static int hudX = 8;
     public static int hudY = 8;
     public static float hudScale = 1.0f;
+    public static boolean hudEditor = false;
 
     private VisualSettings() {}
     public static boolean isEnabled(String id, boolean fallback) { return enabled.getOrDefault(id, fallback); }
@@ -78,6 +79,7 @@ public final class VisualSettings {
             hudX = json.has("hudX") ? json.get("hudX").getAsInt() : 8;
             hudY = json.has("hudY") ? json.get("hudY").getAsInt() : 8;
             hudScale = json.has("hudScale") ? Math.max(0.6f, Math.min(1.8f, json.get("hudScale").getAsFloat())) : 1.0f;
+            hudEditor = false;
         } catch (Exception e) {
             System.err.println("[MINE VISUALS] Config load failed: " + e.getMessage());
         }
