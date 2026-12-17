@@ -6,187 +6,188 @@ import net.minecraft.text.Text;
 import java.util.List;
 
 public class VisualsScreen extends Screen {
-    private static final int GREEN = 0xFF62FFAE;
-    private static final int WHITE = 0xFFF5FFF9;
-    private static final int MUTED = 0xFFB7C9BF;
+    private static final int GREEN = 0xFF63E6A5;
+    private static final int WHITE = 0xFFF0F5F2;
+    private static final int MUTED = 0xFF91A49A;
     private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS"};
+    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы"};
+    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи"};
 
     private String selectedTab = "HUD";
     private int panelX, panelY, panelWidth, panelHeight, scroll;
+    private int sidebarWidth = 184;
 
-    public VisualsScreen() {
-        super(Text.literal("MINE VISUALS 100"));
-    }
+    public VisualsScreen() { super(Text.literal("MINE VISUALS — настройки")); }
 
-    @Override
-    protected void init() {
-        panelWidth = Math.min(1120, width - 24);
-        panelHeight = Math.min(720, height - 24);
+    @Override protected void init() {
+        panelWidth = Math.min(1080, width - 28);
+        panelHeight = Math.min(650, height - 24);
         panelX = (width - panelWidth) / 2;
         panelY = (height - panelHeight) / 2;
         scroll = 0;
     }
 
-    // Replace Minecraft's strong blurred background with a clean dim overlay.
-    @Override
-    public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x99030806);
+    @Override public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        ctx.fill(0, 0, width, height, 0xB8000508);
     }
 
     private List<VisualFeatures.Feature> visible() {
-        return VisualFeatures.all().stream()
-                .filter(feature -> feature.category().equals(selectedTab))
-                .toList();
+        return VisualFeatures.all().stream().filter(f -> f.category().equals(selectedTab)).toList();
     }
 
     private boolean defaultEnabled(String id) {
         return switch (id) {
-            case "fps", "clock", "coords", "health", "armor",
-                 "hunger", "level", "facing", "biome", "weather" -> true;
+            case "fps", "clock", "coords", "health", "armor", "hunger", "level", "facing", "biome", "weather" -> true;
             default -> false;
         };
     }
 
     private int activeCount() {
-        int count = 0;
-        for (var feature : VisualFeatures.all()) {
-            if (VisualSettings.isEnabled(feature.id(), defaultEnabled(feature.id()))) count++;
-        }
-        return count;
+        int n = 0;
+        for (var f : VisualFeatures.all()) if (VisualSettings.isEnabled(f.id(), defaultEnabled(f.id()))) n++;
+        return n;
     }
 
-    private int columnsWidth() {
-        return (panelWidth - 82) / 2;
+    private String categoryName() {
+        for (int i = 0; i < TABS.length; i++) if (TABS[i].equals(selectedTab)) return TAB_NAMES[i];
+        return "Модули";
     }
 
-    private int cardY() {
-        return panelY + 142;
+    private String russianName(VisualFeatures.Feature f) {
+        String id = f.id();
+        if (id.startsWith("slot_")) return "Ячейка инвентаря №" + (Integer.parseInt(id.substring(5)) + 1);
+        return switch (id) {
+            case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
+            case "coord_x" -> "Координата X"; case "coord_y" -> "Координата Y"; case "coord_z" -> "Координата Z";
+            case "chunk_x" -> "Координата чанка X"; case "chunk_z" -> "Координата чанка Z";
+            case "local_x" -> "Локальная координата X"; case "local_z" -> "Локальная координата Z";
+            case "facing" -> "Направление взгляда"; case "yaw" -> "Поворот камеры"; case "pitch" -> "Наклон камеры";
+            case "precise_pos" -> "Точные координаты"; case "block_pos" -> "Позиция блока"; case "region" -> "Координаты региона";
+            case "health" -> "Здоровье"; case "health_pct" -> "Здоровье в процентах"; case "missing_health" -> "Недостающее здоровье";
+            case "absorption" -> "Поглощение урона"; case "armor" -> "Броня"; case "hunger" -> "Голод";
+            case "saturation" -> "Насыщение"; case "level" -> "Уровень опыта"; case "xp_progress" -> "Прогресс опыта";
+            case "effects" -> "Активные эффекты"; case "air" -> "Запас воздуха"; case "sprinting" -> "Бег";
+            case "sneaking" -> "Приседание"; case "ground" -> "На земле"; case "swimming" -> "Плавание";
+            case "climbing" -> "Лазание"; case "velocity_x" -> "Скорость по X"; case "velocity_y" -> "Скорость по Y";
+            case "velocity_z" -> "Скорость по Z"; case "speed" -> "Скорость движения";
+            case "dimension" -> "Измерение"; case "biome" -> "Биом"; case "weather" -> "Погода";
+            case "raining" -> "Дождь"; case "thunder" -> "Гроза"; case "world_ticks" -> "Время мира";
+            case "day_ticks" -> "Время суток в тиках"; case "world_day" -> "День мира"; case "world_clock" -> "Игровое время";
+            case "main_item" -> "Предмет в основной руке"; case "main_count" -> "Количество предметов в руке";
+            case "main_durability" -> "Прочность предмета"; case "main_damage" -> "Износ предмета";
+            case "main_remaining" -> "Остаток прочности"; case "off_item" -> "Предмет во второй руке";
+            case "off_durability" -> "Прочность второй руки"; case "selected_slot" -> "Выбранный слот хотбара";
+            case "empty_slots" -> "Пустые слоты инвентаря"; case "used_slots" -> "Занятые слоты";
+            case "total_items" -> "Всего предметов"; case "stack_count" -> "Количество стаков";
+            case "empty_hotbar" -> "Пустые слоты хотбара"; case "unique_types" -> "Разные виды предметов";
+            case "full_stacks" -> "Полные стаки"; case "main_item_id" -> "ID предмета в руке";
+            case "inventory_fill" -> "Заполненность инвентаря"; case "hotbar_fill" -> "Заполненность хотбара";
+            default -> f.name();
+        };
     }
 
-    private int cardHeight() {
-        return 56;
-    }
+    private int contentX() { return panelX + sidebarWidth + 28; }
+    private int contentWidth() { return panelWidth - sidebarWidth - 54; }
+    private int cardTop() { return panelY + 154; }
+    private int cardHeight() { return 62; }
+    private int rowGap() { return 10; }
+    private int rowsVisible() { return Math.max(1, (panelHeight - 238) / (cardHeight() + rowGap())); }
+    private int cardWidth() { return (contentWidth() - 14) / 2; }
 
-    private int cardGap() {
-        return 10;
-    }
+    @Override public void render(DrawContext ctx, int mx, int my, float delta) {
+        // Original emerald ClickGUI layout: sidebar, compact header, module cards and status footer.
+        ctx.fill(panelX - 2, panelY - 2, panelX + panelWidth + 2, panelY + panelHeight + 2, 0xFF050A08);
+        ctx.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0xFF101713);
+        ctx.fill(panelX, panelY, panelX + panelWidth, panelY + 3, GREEN);
+        ctx.fill(panelX, panelY, panelX + sidebarWidth, panelY + panelHeight, 0xFF0B110E);
+        ctx.fill(panelX + sidebarWidth, panelY + 66, panelX + sidebarWidth + 1, panelY + panelHeight - 20, 0xFF26372E);
 
-    private int visibleRows() {
-        return Math.max(1, (panelHeight - 250) / (cardHeight() + cardGap()));
-    }
+        // Brand block
+        ctx.fill(panelX + 22, panelY + 22, panelX + 52, panelY + 52, 0xFF1C4A34);
+        ctx.drawTextWithShadow(textRenderer, "M", panelX + 32, panelY + 31, GREEN);
+        ctx.drawTextWithShadow(textRenderer, "MINE VISUALS", panelX + 64, panelY + 25, WHITE);
+        ctx.drawText(textRenderer, "EMERALD  •  1.21.1", panelX + 64, panelY + 42, MUTED, false);
 
-    @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // Main window: fully opaque so text and cards stay crisp.
-        ctx.fill(panelX - 3, panelY - 3, panelX + panelWidth + 3, panelY + panelHeight + 3, 0xFF07120D);
-        ctx.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0xFF101C16);
-        ctx.fill(panelX, panelY, panelX + panelWidth, panelY + 5, GREEN);
-        ctx.fill(panelX, panelY + 5, panelX + 5, panelY + panelHeight, 0xFF24583D);
-
-        ctx.drawTextWithShadow(textRenderer, "MINE VISUALS 100", panelX + 30, panelY + 24, GREEN);
-        ctx.drawText(textRenderer, "EMERALD CLIENT  /  FABRIC 1.21.1  /  COSMETIC HUD", panelX + 30, panelY + 46, MUTED, false);
-
-        // Category tabs.
+        // Sidebar categories
+        ctx.drawText(textRenderer, "КАТЕГОРИИ", panelX + 22, panelY + 88, 0xFF64786D, false);
         for (int i = 0; i < TABS.length; i++) {
-            int x = panelX + 30 + i * 124;
+            int y = panelY + 108 + i * 55;
             boolean selected = selectedTab.equals(TABS[i]);
-            int bg = selected ? 0xFF24583D : 0xFF1A2B22;
-            ctx.fill(x - 8, panelY + 78, x + 100, panelY + 116, bg);
-            if (selected) ctx.fill(x - 8, panelY + 112, x + 100, panelY + 116, GREEN);
-            ctx.drawTextWithShadow(textRenderer, TABS[i], x + 12, panelY + 93, selected ? GREEN : WHITE);
+            boolean hover = mx >= panelX + 12 && mx <= panelX + sidebarWidth - 12 && my >= y && my <= y + 44;
+            if (selected) {
+                ctx.fill(panelX + 12, y, panelX + sidebarWidth - 12, y + 44, 0xFF1B3829);
+                ctx.fill(panelX + 12, y + 5, panelX + 15, y + 39, GREEN);
+            } else if (hover) ctx.fill(panelX + 12, y, panelX + sidebarWidth - 12, y + 44, 0xFF17221B);
+            ctx.drawTextWithShadow(textRenderer, TAB_NAMES[i], panelX + 28, y + 9, selected ? GREEN : WHITE);
+            ctx.drawText(textRenderer, TAB_HINTS[i], panelX + 28, y + 25, MUTED, false);
         }
 
-        ctx.fill(panelX + 30, panelY + 128, panelX + panelWidth - 30, panelY + 130, 0xFF34483C);
+        // Main header
+        int cx = contentX();
+        ctx.drawTextWithShadow(textRenderer, categoryName(), cx, panelY + 25, WHITE);
+        ctx.drawText(textRenderer, "Настрой визуальные модули под себя", cx, panelY + 44, MUTED, false);
+        ctx.fill(panelX + sidebarWidth + 28, panelY + 68, panelX + panelWidth - 26, panelY + 69, 0xFF293A30);
+        ctx.fill(panelX + panelWidth - 164, panelY + 24, panelX + panelWidth - 28, panelY + 51, 0xFF1A3024);
+        ctx.drawTextWithShadow(textRenderer, "●  " + activeCount() + " ВКЛЮЧЕНО", panelX + panelWidth - 153, panelY + 33, GREEN);
 
         List<VisualFeatures.Feature> features = visible();
-        int left = panelX + 30;
-        int top = cardY();
-        int cardWidth = columnsWidth();
-        int rowHeight = cardHeight() + cardGap();
-        int rows = visibleRows();
+        int top = cardTop(), cw = cardWidth(), rowH = cardHeight() + rowGap(), rows = rowsVisible();
         int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
         for (int i = 0; i < features.size(); i++) {
             int row = i / 2;
             if (row < scroll || row >= scroll + rows) continue;
-
-            VisualFeatures.Feature feature = features.get(i);
-            int column = i % 2;
-            int x = left + column * (cardWidth + 18);
-            int y = top + (row - scroll) * rowHeight;
+            var feature = features.get(i);
+            int col = i % 2, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
             boolean enabled = VisualSettings.isEnabled(feature.id(), defaultEnabled(feature.id()));
-            boolean hovered = mouseX >= x && mouseX <= x + cardWidth && mouseY >= y && mouseY <= y + cardHeight();
-
-            ctx.fill(x, y, x + cardWidth, y + cardHeight(), hovered ? 0xFF30483A : 0xFF203128);
-            ctx.fill(x, y, x + 5, y + cardHeight(), enabled ? GREEN : 0xFF64746A);
-            ctx.drawTextWithShadow(textRenderer, feature.name(), x + 17, y + 17, WHITE);
-            ctx.drawText(textRenderer, feature.id(), x + 17, y + 36, 0xFFB2C7BA, false);
-
-            int toggleX = x + cardWidth - 58;
-            ctx.fill(toggleX, y + 17, toggleX + 44, y + 39, enabled ? 0xFF237C51 : 0xFF46564C);
-            int knobX = enabled ? toggleX + 25 : toggleX + 4;
-            ctx.fill(knobX, y + 20, knobX + 15, y + 36, 0xFFFFFFFF);
+            boolean hover = mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight();
+            ctx.fill(x, y, x + cw, y + cardHeight(), hover ? 0xFF24382C : 0xFF1A2921);
+            ctx.fill(x, y, x + 3, y + cardHeight(), enabled ? GREEN : 0xFF3A4A40);
+            ctx.drawTextWithShadow(textRenderer, russianName(feature), x + 15, y + 15, WHITE);
+            ctx.drawText(textRenderer, enabled ? "Модуль активен" : "Модуль выключен", x + 15, y + 36, MUTED, false);
+            int tx = x + cw - 53;
+            ctx.fill(tx, y + 20, tx + 40, y + 41, enabled ? 0xFF287C55 : 0xFF3A4940);
+            int knob = enabled ? tx + 23 : tx + 3;
+            ctx.fill(knob, y + 23, knob + 14, y + 38, 0xFFEAF5EE);
         }
 
-        // Footer.
         int footerY = panelY + panelHeight - 48;
-        ctx.fill(panelX + 30, footerY, panelX + panelWidth - 30, footerY + 2, 0xFF34483C);
-        ctx.drawTextWithShadow(textRenderer, "ACTIVE  " + activeCount() + " / " + VisualFeatures.all().size(), panelX + 32, footerY + 19, GREEN);
-        ctx.drawText(textRenderer, "SCROLL TO VIEW  •  RIGHT SHIFT TO CLOSE", panelX + panelWidth - 300, footerY + 19, MUTED, false);
-
-        super.render(ctx, mouseX, mouseY, delta);
+        ctx.fill(panelX + sidebarWidth + 28, footerY, panelX + panelWidth - 26, footerY + 1, 0xFF293A30);
+        ctx.drawTextWithShadow(textRenderer, "MINE VISUALS  •  100 МОДУЛЕЙ", panelX + sidebarWidth + 28, footerY + 17, GREEN);
+        ctx.drawText(textRenderer, "Колёсико мыши — прокрутка     Right Shift — закрыть", panelX + panelWidth - 360, footerY + 17, MUTED, false);
+        super.render(ctx, mx, my, delta);
     }
 
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    @Override public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0) {
             for (int i = 0; i < TABS.length; i++) {
-                int x = panelX + 30 + i * 124;
-                if (mouseX >= x - 8 && mouseX <= x + 100
-                        && mouseY >= panelY + 78 && mouseY <= panelY + 116) {
-                    selectedTab = TABS[i];
-                    scroll = 0;
-                    return true;
+                int y = panelY + 108 + i * 55;
+                if (mx >= panelX + 12 && mx <= panelX + sidebarWidth - 12 && my >= y && my <= y + 44) {
+                    selectedTab = TABS[i]; scroll = 0; return true;
                 }
             }
-
             List<VisualFeatures.Feature> features = visible();
-            int left = panelX + 30;
-            int top = cardY();
-            int cardWidth = columnsWidth();
-            int rowHeight = cardHeight() + cardGap();
-            int rows = visibleRows();
-
+            int cx = contentX(), top = cardTop(), cw = cardWidth(), rowH = cardHeight() + rowGap(), rows = rowsVisible();
             for (int i = 0; i < features.size(); i++) {
                 int row = i / 2;
                 if (row < scroll || row >= scroll + rows) continue;
-
-                int column = i % 2;
-                int x = left + column * (cardWidth + 18);
-                int y = top + (row - scroll) * rowHeight;
-
-                if (mouseX >= x && mouseX <= x + cardWidth
-                        && mouseY >= y && mouseY <= y + cardHeight()) {
-                    VisualFeatures.Feature feature = features.get(i);
-                    boolean current = VisualSettings.isEnabled(feature.id(), defaultEnabled(feature.id()));
-                    VisualSettings.setEnabled(feature.id(), !current);
+                int col = i % 2, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
+                if (mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight()) {
+                    var f = features.get(i);
+                    VisualSettings.setEnabled(f.id(), !VisualSettings.isEnabled(f.id(), defaultEnabled(f.id())));
                     return true;
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(mx, my, button);
     }
 
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        int maxScroll = Math.max(0, (visible().size() + 1) / 2 - visibleRows());
-        scroll = Math.max(0, Math.min(maxScroll, scroll - (int) Math.signum(verticalAmount)));
+    @Override public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+        int max = Math.max(0, (visible().size() + 1) / 2 - rowsVisible());
+        scroll = Math.max(0, Math.min(max, scroll - (int)Math.signum(vertical)));
         return true;
     }
 
-    @Override
-    public boolean shouldPause() {
-        return false;
-    }
+    @Override public boolean shouldPause() { return false; }
 }
