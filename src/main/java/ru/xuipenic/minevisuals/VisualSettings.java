@@ -4,31 +4,59 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import net.fabricmc.loader.api.FabricLoader;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 public final class VisualSettings {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("mine-visuals-100.json");
+    private static final Path CONFIG_DIR = FabricLoader.getInstance().getConfigDir();
+    private static final Path FILE = CONFIG_DIR.resolve("mine-visuals-100.json");
+    private static final Path PROFILE = CONFIG_DIR.resolve("mine-visuals-profile.json");
     public static final Map<String, Boolean> enabled = new LinkedHashMap<>();
     public static boolean compactHud = false;
     public static boolean background = true;
     public static boolean shadow = true;
     public static boolean emeraldAccent = true;
+    public static String lastMarker = "";
 
     private VisualSettings() {}
+    public static boolean isEnabled(String id, boolean fallback) { return enabled.getOrDefault(id, fallback); }
+    public static void setEnabled(String id, boolean value) { enabled.put(id, value); save(); }
 
-    public static boolean isEnabled(String id, boolean fallback) {
-        return enabled.getOrDefault(id, fallback);
-    }
-    public static void setEnabled(String id, boolean value) {
-        enabled.put(id, value);
+    public static void saveMarker(int x, int y, int z) {
+        lastMarker = x + " / " + y + " / " + z;
         save();
     }
+
+    public static void saveProfile() {
+        save();
+        try {
+            Files.copy(FILE, PROFILE, StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("[MINE VISUALS] Profile saved.");
+        } catch (IOException e) {
+            System.err.println("[MINE VISUALS] Profile save failed: " + e.getMessage());
+        }
+    }
+
+    public static void loadProfile() {
+        if (!Files.exists(PROFILE)) {
+            System.out.println("[MINE VISUALS] No saved profile yet. Press F7 first.");
+            return;
+        }
+        try {
+            Files.copy(PROFILE, FILE, StandardCopyOption.REPLACE_EXISTING);
+            enabled.clear();
+            load();
+            System.out.println("[MINE VISUALS] Profile loaded.");
+        } catch (IOException e) {
+            System.err.println("[MINE VISUALS] Profile load failed: " + e.getMessage());
+        }
+    }
+
     public static void load() {
         if (!Files.exists(FILE)) return;
         try {
@@ -43,6 +71,7 @@ public final class VisualSettings {
             background = read(json, "background", true);
             shadow = read(json, "shadow", true);
             emeraldAccent = read(json, "emeraldAccent", true);
+            if (json.has("lastMarker") && json.get("lastMarker").isJsonPrimitive()) lastMarker = json.get("lastMarker").getAsString();
         } catch (Exception e) {
             System.err.println("[MINE VISUALS] Config load failed: " + e.getMessage());
         }
@@ -59,6 +88,7 @@ public final class VisualSettings {
         json.addProperty("background", background);
         json.addProperty("shadow", shadow);
         json.addProperty("emeraldAccent", emeraldAccent);
+        json.addProperty("lastMarker", lastMarker);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
