@@ -39,7 +39,7 @@ public final class VisualOverhaul {
 
         if (VisualSettings.isEnabled("footstep_trail", false)
                 && player.isOnGround() && player.isSprinting()
-                && player.horizontalSpeed > 0.04 && tick % 5 == 0) {
+                && Math.hypot(player.getVelocity().x, player.getVelocity().z) > 0.04 && tick % 5 == 0) {
             client.world.addParticle(ParticleTypes.CLOUD,
                     player.getX(), player.getY() + 0.08, player.getZ(),
                     0, 0.015, 0);
