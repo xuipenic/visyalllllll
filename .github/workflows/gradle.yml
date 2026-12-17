@@ -1,4 +1,5 @@
 name: Build MINE VISUALS 100
+# Rebuild after Emerald menu clarity and click-alignment fixes
 
 on:
   push:
