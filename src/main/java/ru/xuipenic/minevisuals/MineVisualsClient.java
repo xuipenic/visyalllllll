@@ -11,7 +11,7 @@ import org.lwjgl.glfw.GLFW;
 public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding openMenuKey;
  @Override public void onInitializeClient(){VisualSettings.load();openMenuKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.open_menu",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,"category.minevisuals"));
-  ClientTickEvents.END_CLIENT_TICK.register(client->{while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());});
+  ClientTickEvents.END_CLIENT_TICK.register(client->{while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen()); KillEffects.tick(client);});
   HudRenderCallback.EVENT.register((ctx,tickDelta)->renderHud(MinecraftClient.getInstance(),ctx));}
  private static boolean defaultEnabled(String id){return switch(id){case "fps","clock","coords","health","armor","hunger","level","facing","biome","weather"->true;default->false;};}
 
