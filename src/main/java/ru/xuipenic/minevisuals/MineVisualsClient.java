@@ -63,7 +63,10 @@ public class MineVisualsClient implements ClientModInitializer {
  }
  private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){
   if(c.player==null||c.world==null)return;
-  int y=8;
+  ctx.getMatrices().push();
+  ctx.getMatrices().translate(VisualSettings.hudX, VisualSettings.hudY, 0);
+  ctx.getMatrices().scale(VisualSettings.hudScale, VisualSettings.hudScale, 1.0f);
+  int y=0;
   for(var f:VisualFeatures.all()){
    if(!VisualSettings.isEnabled(f.id(),defaultEnabled(f.id())))continue;
    String line=translateLine(VisualFeatures.value(f,c));int w=c.textRenderer.getWidth(line);
@@ -71,5 +74,7 @@ public class MineVisualsClient implements ClientModInitializer {
    ctx.drawText(c.textRenderer,Text.literal(line),8,y,VisualSettings.emeraldAccent?0xFF55FF99:0xFFF2F5F4,VisualSettings.shadow);
    y+=VisualSettings.compactHud?10:13;if(y>c.getWindow().getScaledHeight()-12)break;
   }
+  ctx.getMatrices().pop();
+  if(VisualSettings.hudEditor){ctx.fill(VisualSettings.hudX-2,VisualSettings.hudY-2,VisualSettings.hudX+94,VisualSettings.hudY+12,0xAA123D2A);ctx.drawText(c.textRenderer,Text.literal("HUD EDITOR"),VisualSettings.hudX,VisualSettings.hudY,0xFF8BFFB5,false);}
  }
 }
