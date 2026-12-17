@@ -76,6 +76,11 @@ public final class VisualFeatures {
   add("kill_soul","Soul Explosion","KILL",c->"Голубые духовные частицы");
   add("kill_star","Star Kill","KILL",c->"Золотистые звёздные искры");
   add("kill_fire","Fire Ring","KILL",c->"Огненное кольцо частиц");
+  add("ambient_aura","Ambient Aura","EFFECTS",c->"Частицы вокруг персонажа");
+  add("footstep_trail","Footstep Trail","EFFECTS",c->"Косметический след при ходьбе");
+  add("damage_flash","Damage Flash","EFFECTS",c->"Мягкая вспышка при получении урона");
+  add("custom_health_bar","Custom Health Bar","VISUALS",c->"Изумрудная полоска здоровья");
+  add("pickup_sparkles","Pickup Sparkles","EFFECTS",c->"Искры при изменении инвентаря");
   // Every inventory slot gets its own live inspector (36 separate modules).
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
  }
