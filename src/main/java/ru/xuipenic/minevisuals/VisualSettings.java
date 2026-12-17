@@ -22,6 +22,9 @@ public final class VisualSettings {
     public static boolean shadow = true;
     public static boolean emeraldAccent = true;
     public static String lastMarker = "";
+    public static int hudX = 8;
+    public static int hudY = 8;
+    public static float hudScale = 1.0f;
 
     private VisualSettings() {}
     public static boolean isEnabled(String id, boolean fallback) { return enabled.getOrDefault(id, fallback); }
@@ -72,6 +75,9 @@ public final class VisualSettings {
             shadow = read(json, "shadow", true);
             emeraldAccent = read(json, "emeraldAccent", true);
             if (json.has("lastMarker") && json.get("lastMarker").isJsonPrimitive()) lastMarker = json.get("lastMarker").getAsString();
+            hudX = json.has("hudX") ? json.get("hudX").getAsInt() : 8;
+            hudY = json.has("hudY") ? json.get("hudY").getAsInt() : 8;
+            hudScale = json.has("hudScale") ? Math.max(0.6f, Math.min(1.8f, json.get("hudScale").getAsFloat())) : 1.0f;
         } catch (Exception e) {
             System.err.println("[MINE VISUALS] Config load failed: " + e.getMessage());
         }
@@ -89,6 +95,9 @@ public final class VisualSettings {
         json.addProperty("shadow", shadow);
         json.addProperty("emeraldAccent", emeraldAccent);
         json.addProperty("lastMarker", lastMarker);
+        json.addProperty("hudX", hudX);
+        json.addProperty("hudY", hudY);
+        json.addProperty("hudScale", hudScale);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
