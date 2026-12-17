@@ -71,6 +71,11 @@ public final class VisualFeatures {
   add("main_item_id","Main Hand Item ID","ITEMS",c->"ITEM ID  "+(c.player.getMainHandStack().isEmpty()?"empty":c.player.getMainHandStack().getItem().toString()));
   add("inventory_fill","Inventory Fill","ITEMS",c->"INVENTORY  "+Math.round(100.0*occupied(c)/36)+"%");
   add("hotbar_fill","Hotbar Fill","ITEMS",c->"HOTBAR  "+Math.round(100.0*(9-emptyHotbar(c))/9)+"%");
+  add("kill_emerald","Emerald Burst","KILL",c->"Зелёный всплеск частиц при убийстве");
+  add("kill_lightning","Lightning Kill","KILL",c->"Электрические искры при убийстве");
+  add("kill_soul","Soul Explosion","KILL",c->"Голубые духовные частицы");
+  add("kill_star","Star Kill","KILL",c->"Золотистые звёздные искры");
+  add("kill_fire","Fire Ring","KILL",c->"Огненное кольцо частиц");
   // Every inventory slot gets its own live inspector (36 separate modules).
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
  }
