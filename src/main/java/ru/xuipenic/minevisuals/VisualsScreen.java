@@ -37,7 +37,7 @@ public class VisualsScreen extends Screen {
 
     private boolean defaultEnabled(String id) {
         return switch (id) {
-            case "fps", "clock", "coords", "health", "armor", "hunger", "level", "facing", "biome", "weather" -> true;
+            case "fps", "clock", "coords", "health", "armor", "hunger", "level", "facing", "biome", "weather", "kill_emerald" -> true;
             default -> false;
         };
     }
