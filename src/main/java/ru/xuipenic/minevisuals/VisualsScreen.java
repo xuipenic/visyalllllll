@@ -9,9 +9,9 @@ public class VisualsScreen extends Screen {
     private static final int GREEN = 0xFF63E6A5;
     private static final int WHITE = 0xFFF0F5F2;
     private static final int MUTED = 0xFF91A49A;
-    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL"};
-    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств"};
-    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах"};
+    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL", "VISUALS", "EFFECTS"};
+    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств", "Интерфейс", "Эффекты"};
+    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах", "Изменение HUD", "Частицы и анимации"};
 
     private String selectedTab = "HUD";
     private int panelX, panelY, panelWidth, panelHeight, scroll;
@@ -57,6 +57,9 @@ public class VisualsScreen extends Screen {
         String id = f.id();
         if (id.startsWith("slot_")) return "Ячейка инвентаря №" + (Integer.parseInt(id.substring(5)) + 1);
         return switch (id) {
+            case "ambient_aura" -> "Аура частиц"; case "footstep_trail" -> "Следы при ходьбе";
+            case "damage_flash" -> "Вспышка урона"; case "custom_health_bar" -> "Полоска здоровья";
+            case "pickup_sparkles" -> "Искры подбора";
             case "kill_emerald" -> "Emerald Burst"; case "kill_lightning" -> "Lightning Kill";
             case "kill_soul" -> "Soul Explosion"; case "kill_star" -> "Star Kill"; case "kill_fire" -> "Fire Ring";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
