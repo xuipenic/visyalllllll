@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "minevisuals",
   "version": "${version}",
-  "name": "MINE VISUALS 100",
-  "description": "Emerald-themed cosmetic HUD and visual settings for Minecraft.",
+  "name": "MINE VISUALS 100 — Русская версия",
+  "description": "Косметические визуальные модули и настраиваемый HUD для Minecraft.",
   "environment": "client",
   "entrypoints": {
     "client": ["ru.xuipenic.minevisuals.MineVisualsClient"]
