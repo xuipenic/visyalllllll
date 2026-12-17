@@ -55,28 +55,28 @@ public final class KillEffects {
                         Math.cos(angle) * 0.22, 0.08 + (i % 4) * 0.035, Math.sin(angle) * 0.22);
             }
         }
-        if (VisualSettings.isEnabled("kill_lightning", true)) {
+        if (VisualSettings.isEnabled("kill_lightning", false)) {
             for (int i = 0; i < 18; i++) {
                 double angle = Math.PI * 2.0 * i / 18.0;
                 world.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z,
                         Math.cos(angle) * 0.18, 0.12 + (i % 3) * 0.06, Math.sin(angle) * 0.18);
             }
         }
-        if (VisualSettings.isEnabled("kill_soul", true)) {
+        if (VisualSettings.isEnabled("kill_soul", false)) {
             for (int i = 0; i < 22; i++) {
                 double angle = Math.PI * 2.0 * i / 22.0;
                 world.addParticle(ParticleTypes.SOUL, x, y, z,
                         Math.cos(angle) * 0.12, 0.08 + (i % 5) * 0.04, Math.sin(angle) * 0.12);
             }
         }
-        if (VisualSettings.isEnabled("kill_star", true)) {
+        if (VisualSettings.isEnabled("kill_star", false)) {
             for (int i = 0; i < 20; i++) {
                 double angle = Math.PI * 2.0 * i / 20.0;
                 world.addParticle(ParticleTypes.END_ROD, x, y, z,
                         Math.cos(angle) * 0.16, 0.10 + (i % 4) * 0.05, Math.sin(angle) * 0.16);
             }
         }
-        if (VisualSettings.isEnabled("kill_fire", true)) {
+        if (VisualSettings.isEnabled("kill_fire", false)) {
             for (int i = 0; i < 28; i++) {
                 double angle = Math.PI * 2.0 * i / 28.0;
                 world.addParticle(ParticleTypes.FLAME, x + Math.cos(angle) * 0.55, y, z + Math.sin(angle) * 0.55,
