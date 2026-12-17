@@ -66,8 +66,21 @@ public final class VisualOverhaul {
         if (pickupFlash > 0) pickupFlash--;
     }
 
-    public static void renderHud(MinecraftClient client, DrawContext ctx, float tickDelta) {
+    public static void renderHud(MinecraftClient client, DrawContext ctx) {
         if (client.player == null) return;
+        if (VisualSettings.isEnabled("armor_indicator", false)) {
+            String armor = "БРОНЯ  " + client.player.getArmor() + "/20";
+            int x = client.getWindow().getScaledWidth() / 2 + 104;
+            int y = client.getWindow().getScaledHeight() - 38;
+            ctx.fill(x - 4, y - 3, x + client.textRenderer.getWidth(armor) + 4, y + 11, 0xB8101713);
+            ctx.drawText(client.textRenderer, armor, x, y, 0xFFE1F5E9, true);
+        }
+        if (VisualSettings.isEnabled("hotbar_highlight", false)) {
+            int selected = client.player.getInventory().selectedSlot;
+            int x = client.getWindow().getScaledWidth() / 2 - 91 + selected * 20;
+            int y = client.getWindow().getScaledHeight() - 23;
+            ctx.drawBorder(x, y, 22, 22, 0xFF63E6A5);
+        }
         if (VisualSettings.isEnabled("custom_health_bar", false)) {
             int x = client.getWindow().getScaledWidth() / 2 - 91;
             int y = client.getWindow().getScaledHeight() - 49;
