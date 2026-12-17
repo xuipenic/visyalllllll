@@ -84,6 +84,62 @@ public final class VisualFeatures {
   add("armor_indicator","Armor Indicator","VISUALS",c->"Компактный индикатор брони");
   add("hotbar_highlight","Hotbar Highlight","VISUALS",c->"Подсветка выбранного слота");
   add("pickup_sparkles","Pickup Sparkles","EFFECTS",c->"Искры при изменении инвентаря");
+
+  // 50 дополнительных безопасных информационных и визуальных HUD-модулей.
+  add("system_date","Дата компьютера","HUD",c->"ДАТА  "+java.time.LocalDate.now());
+  add("system_time_seconds","Точное время","HUD",c->"ВРЕМЯ  "+java.time.LocalTime.now().withNano(0));
+  add("player_name","Имя персонажа","PLAYER",c->"ИГРОК  "+c.player.getName().getString());
+  add("player_uuid_short","Короткий UUID","PLAYER",c->"UUID  "+c.player.getUuid().toString().substring(0,8));
+  add("health_hearts","Здоровье в сердцах","PLAYER",c->String.format(Locale.ROOT,"СЕРДЦА  %.1f",c.player.getHealth()/2.0f));
+  add("health_max_hearts","Максимум сердец","PLAYER",c->"МАКС. СЕРДЦА  "+(int)(c.player.getMaxHealth()/2.0f));
+  add("food_percent","Заполнение голода","PLAYER",c->"ГОЛОД  "+(c.player.getHungerManager().getFoodLevel()*5)+"%");
+  add("armor_percent","Защита брони","PLAYER",c->"ЗАЩИТА  "+(c.player.getArmor()*5)+"%");
+  add("air_percent","Запас воздуха в процентах","PLAYER",c->"ВОЗДУХ  "+Math.round(100.0*c.player.getAir()/Math.max(1,c.player.getMaxAir()))+"%");
+  add("attack_cooldown","Перезарядка атаки","PLAYER",c->"ПЕРЕЗАРЯДКА  "+Math.round(c.player.getAttackCooldownProgress(0.0F)*100)+"%");
+  add("on_fire","Статус горения","PLAYER",c->"ГОРИТ  "+yes(c.player.isOnFire()));
+  add("wet_status","Статус намокания","PLAYER",c->"МОКРЫЙ  "+yes(c.player.isWet()));
+  add("water_status","Контакт с водой","PLAYER",c->"В ВОДЕ  "+yes(c.player.isTouchingWater()));
+  add("lava_status","Контакт с лавой","PLAYER",c->"В ЛАВЕ  "+yes(c.player.isInLava()));
+  add("elytra_status","Полёт на элитрах","PLAYER",c->"ЭЛИТРЫ  "+yes(c.player.isFallFlying()));
+  add("using_item_status","Использование предмета","PLAYER",c->"ИСПОЛЬЗУЕТ ПРЕДМЕТ  "+yes(c.player.isUsingItem()));
+  add("blocking_status","Блокирование щитом","PLAYER",c->"БЛОКИРУЕТ  "+yes(c.player.isBlocking()));
+  add("alive_status","Статус персонажа","PLAYER",c->"ЖИВ  "+yes(c.player.isAlive()));
+  add("total_motion","Полная скорость движения","PLAYER",c->String.format(Locale.ROOT,"ВЕКТОР СКОРОСТИ  %.3f",Math.sqrt(c.player.getVelocity().x*c.player.getVelocity().x+c.player.getVelocity().y*c.player.getVelocity().y+c.player.getVelocity().z*c.player.getVelocity().z)));
+  add("horizontal_motion","Горизонтальная скорость","PLAYER",c->String.format(Locale.ROOT,"ГОРИЗОНТАЛЬНАЯ СКОРОСТЬ  %.3f",Math.hypot(c.player.getVelocity().x,c.player.getVelocity().z)));
+  add("vertical_motion_state","Направление движения по Y","PLAYER",c->"ДВИЖЕНИЕ ПО Y  "+(c.player.getVelocity().y>0.01?"ВВЕРХ":c.player.getVelocity().y< -0.01?"ВНИЗ":"НЕТ"));
+  add("position_height","Высота персонажа","PLAYER",c->"ВЫСОТА  "+String.format(Locale.ROOT,"%.2f",c.player.getY()));
+  add("distance_origin","Удаление от центра мира","PLAYER",c->String.format(Locale.ROOT,"ОТ ЦЕНТРА  %.1f",Math.hypot(c.player.getX(),c.player.getZ())));
+  add("block_light","Уровень освещённости","WORLD",c->"ОСВЕЩЁННОСТЬ  "+c.world.getLightLevel(c.player.getBlockPos())+"/15");
+  add("current_block","Блок в позиции игрока","WORLD",c->"ТЕКУЩИЙ БЛОК  "+c.world.getBlockState(c.player.getBlockPos()).getBlock().getTranslationKey());
+  add("block_below","Блок под ногами","WORLD",c->"ПОД НОГАМИ  "+c.world.getBlockState(c.player.getBlockPos().down()).getBlock().getTranslationKey());
+  add("block_above","Блок над головой","WORLD",c->"НАД ГОЛОВОЙ  "+c.world.getBlockState(c.player.getBlockPos().up()).getBlock().getTranslationKey());
+  add("world_difficulty","Сложность мира","WORLD",c->"СЛОЖНОСТЬ  "+c.world.getDifficulty().toString());
+  add("world_spawn","Точка появления мира","WORLD",c->"СПАВН  "+c.world.getSpawnPos().toShortString());
+  add("day_phase","Фаза игрового дня","WORLD",c->{long t=Math.floorMod(c.world.getTimeOfDay(),24000L);return "ФАЗА ДНЯ  "+(t<6000?"УТРО":t<12000?"ДЕНЬ":t<18000?"ВЕЧЕР":"НОЧЬ");});
+  add("server_players","Игроки на сервере","WORLD",c->"ИГРОКОВ ОНЛАЙН  "+(c.getNetworkHandler()==null?0:c.getNetworkHandler().getPlayerList().size()));
+  add("server_ping","Задержка соединения","WORLD",c->{var n=c.getNetworkHandler();var e=n==null?null:n.getPlayerListEntry(c.player.getUuid());return "PING  "+(e==null?"—":e.getLatency()+" ms");});
+  add("biome_temperature","Температура биома","WORLD",c->String.format(Locale.ROOT,"ТЕМПЕРАТУРА БИОМА  %.2f",c.world.getBiome(c.player.getBlockPos()).value().getTemperature()));
+  add("main_stack_percent","Заполнение стака в руке","ITEMS",c->{ItemStack s=c.player.getMainHandStack();return "СТАК В РУКЕ  "+(s.isEmpty()?0:Math.round(100.0*s.getCount()/s.getMaxCount()))+"%";});
+  add("main_stack_max","Максимум стака в руке","ITEMS",c->"МАКС. СТАК  "+c.player.getMainHandStack().getMaxCount());
+  add("main_enchanted","Зачарование предмета в руке","ITEMS",c->"ЗАЧАРОВАН  "+yes(c.player.getMainHandStack().hasEnchantments()));
+  add("main_damage_percent","Износ предмета в процентах","ITEMS",c->{ItemStack s=c.player.getMainHandStack();return "ИЗНОС  "+(s.isDamageable()?Math.round(100.0*s.getDamage()/s.getMaxDamage())+"%":"НЕТ");});
+  add("main_max_durability","Максимальная прочность предмета","ITEMS",c->{ItemStack s=c.player.getMainHandStack();return "МАКС. ПРОЧНОСТЬ  "+(s.isDamageable()?s.getMaxDamage():"—");});
+  add("offhand_count","Количество во второй руке","ITEMS",c->"ВТОРАЯ РУКА  "+count(c.player.getOffHandStack()));
+  add("offhand_stack_percent","Заполнение стака второй руки","ITEMS",c->{ItemStack s=c.player.getOffHandStack();return "СТАК ВТОРОЙ РУКИ  "+(s.isEmpty()?0:Math.round(100.0*s.getCount()/s.getMaxCount()))+"%";});
+  add("offhand_enchanted","Зачарование предмета второй руки","ITEMS",c->"ВТОРАЯ РУКА ЗАЧАРОВАНА  "+yes(c.player.getOffHandStack().hasEnchantments()));
+  add("offhand_max_durability","Прочность второй руки","ITEMS",c->{ItemStack s=c.player.getOffHandStack();return "ПРОЧНОСТЬ ВТОРОЙ РУКИ  "+(s.isDamageable()?s.getMaxDamage():"—");});
+  add("main_hand_empty","Пустая основная рука","ITEMS",c->"ОСНОВНАЯ РУКА ПУСТА  "+yes(c.player.getMainHandStack().isEmpty()));
+  add("offhand_empty","Пустая вторая рука","ITEMS",c->"ВТОРАЯ РУКА ПУСТА  "+yes(c.player.getOffHandStack().isEmpty()));
+  add("hotbar_item_count","Количество предметов на панели","ITEMS",c->{int n=0;for(int i=0;i<9;i++)n+=c.player.getInventory().getStack(i).getCount();return "ПРЕДМЕТОВ НА ПАНЕЛИ  "+n;});
+  add("hotbar_unique_count","Разные предметы на панели","ITEMS",c->{Set<String>s=new HashSet<>();for(int i=0;i<9;i++){ItemStack st=c.player.getInventory().getStack(i);if(!st.isEmpty())s.add(st.getItem().toString());}return "РАЗНЫХ НА ПАНЕЛИ  "+s.size();});
+  add("inventory_damaged_items","Повреждённые предметы","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(s.isDamageable()&&s.getDamage()>0)n++;}return "ПОВРЕЖДЁННЫХ ПРЕДМЕТОВ  "+n;});
+  add("inventory_enchanted_items","Зачарованные предметы","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).hasEnchantments())n++;return "ЗАЧАРОВАННЫХ ПРЕДМЕТОВ  "+n;});
+  add("inventory_durable_items","Предметы с прочностью","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).isDamageable())n++;return "ПРЕДМЕТОВ С ПРОЧНОСТЬЮ  "+n;});
+  add("inventory_food_stacks","Стаки еды в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).isFood())n++;return "СТАКОВ ЕДЫ  "+n;});
+  add("inventory_armor_items","Предметы брони в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getItem() instanceof net.minecraft.item.ArmorItem)n++;}return "ПРЕДМЕТОВ БРОНИ  "+n;});
+  add("inventory_max_stack","Самый большой стак","ITEMS",c->{int n=0;for(int i=0;i<36;i++)n=Math.max(n,c.player.getInventory().getStack(i).getCount());return "МАКСИМАЛЬНЫЙ СТАК  "+n;});
+  add("inventory_small_stacks","Неполные стаки в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()<s.getMaxCount())n++;}return "НЕПОЛНЫХ СТАКОВ  "+n;});
+
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
  }
  private VisualFeatures(){}
