@@ -14,12 +14,16 @@ public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding addMarkerKey;
  private static KeyBinding saveProfileKey;
  private static KeyBinding loadProfileKey;
+ private static KeyBinding hudEditorKey;
+ private static KeyBinding hudScaleKey;
  @Override public void onInitializeClient(){
   VisualSettings.load();
   openMenuKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.open_menu",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,"category.minevisuals"));
   addMarkerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.add_marker",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F6,"category.minevisuals"));
   saveProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.save_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F7,"category.minevisuals"));
   loadProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.load_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F8,"category.minevisuals"));
+  hudEditorKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_editor",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F9,"category.minevisuals"));
+  hudScaleKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_scale",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F10,"category.minevisuals"));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());
    while(addMarkerKey.wasPressed()){
@@ -27,6 +31,9 @@ public class MineVisualsClient implements ClientModInitializer {
    }
    while(saveProfileKey.wasPressed()){VisualSettings.saveProfile();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Профиль сохранён."),false);}
    while(loadProfileKey.wasPressed()){VisualSettings.loadProfile();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Профиль загружен."),false);}
+   while(hudEditorKey.wasPressed()){VisualSettings.hudEditor=!VisualSettings.hudEditor;if(client.player!=null)client.player.sendMessage(Text.literal(VisualSettings.hudEditor?"§a[MINE VISUALS] HUD Editor включён: зажми ЛКМ и перетащи HUD.":"§7[MINE VISUALS] HUD Editor выключен."),false);}
+   while(hudScaleKey.wasPressed()){VisualSettings.hudScale=VisualSettings.hudScale>=1.8f?0.6f:VisualSettings.hudScale+0.2f;VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Масштаб HUD: "+String.format(java.util.Locale.ROOT,"%.1f",VisualSettings.hudScale)+"x"),false);}
+   if(VisualSettings.hudEditor && client.player!=null && org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(),GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS){int sw=client.getWindow().getScaledWidth(),sh=client.getWindow().getScaledHeight();VisualSettings.hudX=(int)(client.mouse.getX()*sw/client.getWindow().getWidth());VisualSettings.hudY=(int)(client.mouse.getY()*sh/client.getWindow().getHeight());}
    KillEffects.tick(client);
    VisualOverhaul.tick(client);
   });
