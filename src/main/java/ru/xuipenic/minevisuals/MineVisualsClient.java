@@ -8,13 +8,31 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
+
 public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding openMenuKey;
- @Override public void onInitializeClient(){VisualSettings.load();openMenuKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.open_menu",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,"category.minevisuals"));
-  ClientTickEvents.END_CLIENT_TICK.register(client->{while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen()); KillEffects.tick(client); VisualOverhaul.tick(client);});
-  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);VisualOverhaul.renderHud(client,ctx);});}
+ private static KeyBinding addMarkerKey;
+ private static KeyBinding saveProfileKey;
+ private static KeyBinding loadProfileKey;
+ @Override public void onInitializeClient(){
+  VisualSettings.load();
+  openMenuKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.open_menu",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,"category.minevisuals"));
+  addMarkerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.add_marker",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F6,"category.minevisuals"));
+  saveProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.save_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F7,"category.minevisuals"));
+  loadProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.load_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F8,"category.minevisuals"));
+  ClientTickEvents.END_CLIENT_TICK.register(client->{
+   while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());
+   while(addMarkerKey.wasPressed()){
+    if(client.player!=null){VisualSettings.saveMarker(client.player.getBlockX(),client.player.getBlockY(),client.player.getBlockZ());client.player.sendMessage(Text.literal("§a[MINE VISUALS] Метка сохранена: §f"+VisualSettings.lastMarker),false);}
+   }
+   while(saveProfileKey.wasPressed()){VisualSettings.saveProfile();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Профиль сохранён."),false);}
+   while(loadProfileKey.wasPressed()){VisualSettings.loadProfile();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Профиль загружен."),false);}
+   KillEffects.tick(client);
+   VisualOverhaul.tick(client);
+  });
+  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);VisualOverhaul.renderHud(client,ctx);});
+ }
  private static boolean defaultEnabled(String id){return switch(id){case "fps","clock","coords","health","armor","hunger","level","facing","biome","weather"->true;default->false;};}
-
  private static String translateLine(String line) {
   String[][] words = {
    {"FPS  ","КАДРЫ  "},{"CLOCK  ","ВРЕМЯ  "},{"XYZ  ","КООРДИНАТЫ  "},{"FACING  ","НАПРАВЛЕНИЕ  "},
@@ -36,9 +54,12 @@ public class MineVisualsClient implements ClientModInitializer {
   for (String[] pair : words) if (line.startsWith(pair[0])) { line = pair[1] + line.substring(pair[0].length()); break; }
   return line.replace("YES","ДА").replace("NO","НЕТ").replace("CLEAR","ЯСНО").replace("THUNDER","ГРОЗА").replace("RAIN","ДОЖДЬ").replace("EMPTY","ПУСТО");
  }
-
- private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){if(c.player==null||c.world==null)return;int y=8;
-  for(var f:VisualFeatures.all()){if(!VisualSettings.isEnabled(f.id(),defaultEnabled(f.id())))continue;String line=translateLine(VisualFeatures.value(f,c));int w=c.textRenderer.getWidth(line);
+ private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){
+  if(c.player==null||c.world==null)return;
+  int y=8;
+  for(var f:VisualFeatures.all()){
+   if(!VisualSettings.isEnabled(f.id(),defaultEnabled(f.id())))continue;
+   String line=translateLine(VisualFeatures.value(f,c));int w=c.textRenderer.getWidth(line);
    if(VisualSettings.background)ctx.fill(5,y-2,13+w,y+10,0xC9080E0B);
    ctx.drawText(c.textRenderer,Text.literal(line),8,y,VisualSettings.emeraldAccent?0xFF55FF99:0xFFF2F5F4,VisualSettings.shadow);
    y+=VisualSettings.compactHud?10:13;if(y>c.getWindow().getScaledHeight()-12)break;
