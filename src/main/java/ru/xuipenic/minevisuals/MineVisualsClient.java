@@ -153,7 +153,7 @@ public class MineVisualsClient implements ClientModInitializer {
         add(out, "hand_durability", "DURABILITY  " + durability(hand));
         add(out, "offhand", "OFFHAND  " + itemName(off));
         add(out, "selected_slot",
-                "HOTBAR SLOT  " + (p.getInventory().getSelectedSlot() + 1));
+                "HOTBAR SLOT  " + (p.getInventory().selectedSlot + 1));
 
         add(out, "effects",
                 "STATUS EFFECTS  " + p.getStatusEffects().size());
