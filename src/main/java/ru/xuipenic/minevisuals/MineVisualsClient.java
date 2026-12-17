@@ -36,7 +36,8 @@ public class MineVisualsClient implements ClientModInitializer {
   for (String[] pair : words) if (line.startsWith(pair[0])) { line = pair[1] + line.substring(pair[0].length()); break; }
   return line.replace("YES","ДА").replace("NO","НЕТ").replace("CLEAR","ЯСНО").replace("THUNDER","ГРОЗА").replace("RAIN","ДОЖДЬ").replace("EMPTY","ПУСТО");
  }
-\n private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){if(c.player==null||c.world==null)return;int y=8;
+
+ private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){if(c.player==null||c.world==null)return;int y=8;
   for(var f:VisualFeatures.all()){if(!VisualSettings.isEnabled(f.id(),defaultEnabled(f.id())))continue;String line=translateLine(VisualFeatures.value(f,c));int w=c.textRenderer.getWidth(line);
    if(VisualSettings.background)ctx.fill(5,y-2,13+w,y+10,0xC9080E0B);
    ctx.drawText(c.textRenderer,Text.literal(line),8,y,VisualSettings.emeraldAccent?0xFF55FF99:0xFFF2F5F4,VisualSettings.shadow);
