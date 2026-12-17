@@ -24,6 +24,7 @@ public final class VisualFeatures {
   add("precise_pos","Precise Position","HUD",c->String.format(Locale.ROOT,"POS  %.2f %.2f %.2f",c.player.getX(),c.player.getY(),c.player.getZ()));
   add("block_pos","Block Position","HUD",c->"BLOCK  "+c.player.getBlockPos().toShortString());
   add("region","Region Coordinates","HUD",c->"REGION  "+Math.floorDiv(c.player.getBlockX(),512)+" / "+Math.floorDiv(c.player.getBlockZ(),512));
+  add("last_marker","Last Saved Marker","HUD",c->"МЕТКА  "+(VisualSettings.lastMarker.isBlank()?"НЕ СОХРАНЕНА":VisualSettings.lastMarker));
   add("health","Health","PLAYER",c->String.format(Locale.ROOT,"HEALTH  %.1f / %.1f",c.player.getHealth(),c.player.getMaxHealth()));
   add("health_pct","Health Percent","PLAYER",c->String.format(Locale.ROOT,"HEALTH  %.0f%%",100*c.player.getHealth()/Math.max(1,c.player.getMaxHealth())));
   add("missing_health","Missing Health","PLAYER",c->String.format(Locale.ROOT,"MISSING HP  %.1f",c.player.getMaxHealth()-c.player.getHealth()));
@@ -83,7 +84,6 @@ public final class VisualFeatures {
   add("armor_indicator","Armor Indicator","VISUALS",c->"Компактный индикатор брони");
   add("hotbar_highlight","Hotbar Highlight","VISUALS",c->"Подсветка выбранного слота");
   add("pickup_sparkles","Pickup Sparkles","EFFECTS",c->"Искры при изменении инвентаря");
-  // Every inventory slot gets its own live inspector (36 separate modules).
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
  }
  private VisualFeatures(){}
@@ -93,7 +93,6 @@ public final class VisualFeatures {
  private static String yes(boolean b){return b?"YES":"NO";}
  private static String item(ItemStack s){return s.isEmpty()?"EMPTY":s.getName().getString();}
  private static int count(ItemStack s){return s.isEmpty()?0:s.getCount();}
- private static int maxCount(ItemStack s){return s.isEmpty()?0:s.getMaxCount();}
  private static int damage(ItemStack s){return s.isDamageable()?s.getDamage():0;}
  private static int remaining(ItemStack s){return s.isDamageable()?s.getMaxDamage()-s.getDamage():0;}
  private static String durability(ItemStack s){return s.isDamageable()?remaining(s)+"/"+s.getMaxDamage():"N/A";}
@@ -104,5 +103,4 @@ public final class VisualFeatures {
  private static int occupied(MinecraftClient c){int n=0;for(int i=0;i<36;i++)if(!c.player.getInventory().getStack(i).isEmpty())n++;return n;}
  private static int uniqueTypes(MinecraftClient c){Set<String>s=new HashSet<>();for(int i=0;i<36;i++){ItemStack st=c.player.getInventory().getStack(i);if(!st.isEmpty())s.add(st.getItem().toString());}return s.size();}
  private static int fullStacks(MinecraftClient c){int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()==s.getMaxCount())n++;}return n;}
- private static int partialStacks(MinecraftClient c){int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()<s.getMaxCount())n++;}return n;}
 }
