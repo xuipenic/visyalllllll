@@ -14,8 +14,30 @@ public class MineVisualsClient implements ClientModInitializer {
   ClientTickEvents.END_CLIENT_TICK.register(client->{while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());});
   HudRenderCallback.EVENT.register((ctx,tickDelta)->renderHud(MinecraftClient.getInstance(),ctx));}
  private static boolean defaultEnabled(String id){return switch(id){case "fps","clock","coords","health","armor","hunger","level","facing","biome","weather"->true;default->false;};}
- private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){if(c.player==null||c.world==null)return;int y=8;
-  for(var f:VisualFeatures.all()){if(!VisualSettings.isEnabled(f.id(),defaultEnabled(f.id())))continue;String line=VisualFeatures.value(f,c);int w=c.textRenderer.getWidth(line);
+
+ private static String translateLine(String line) {
+  String[][] words = {
+   {"FPS  ","КАДРЫ  "},{"CLOCK  ","ВРЕМЯ  "},{"XYZ  ","КООРДИНАТЫ  "},{"FACING  ","НАПРАВЛЕНИЕ  "},
+   {"HEALTH  ","ЗДОРОВЬЕ  "},{"ABSORPTION  ","ПОГЛОЩЕНИЕ  "},{"ARMOR  ","БРОНЯ  "},{"HUNGER  ","ГОЛОД  "},
+   {"SATURATION  ","НАСЫЩЕНИЕ  "},{"LEVEL  ","УРОВЕНЬ  "},{"EFFECTS  ","ЭФФЕКТЫ  "},{"AIR  ","ВОЗДУХ  "},
+   {"SPRINTING  ","БЕГ  "},{"SNEAKING  ","ПРИСЕДАНИЕ  "},{"ON GROUND  ","НА ЗЕМЛЕ  "},{"SWIMMING  ","ПЛАВАНИЕ  "},
+   {"CLIMBING  ","ЛАЗАНИЕ  "},{"SPEED  ","СКОРОСТЬ  "},{"DIMENSION  ","ИЗМЕРЕНИЕ  "},{"BIOME  ","БИОМ  "},
+   {"WEATHER  ","ПОГОДА  "},{"RAINING  ","ДОЖДЬ  "},{"THUNDER  ","ГРОЗА  "},{"WORLD TIME  ","ВРЕМЯ МИРА  "},
+   {"HAND  ","В РУКЕ  "},{"DURABILITY  ","ПРОЧНОСТЬ  "},{"OFFHAND  ","ВТОРАЯ РУКА  "},{"HOTBAR SLOT  ","СЛОТ ПАНЕЛИ  "},
+   {"EMPTY SLOTS  ","ПУСТЫЕ СЛОТЫ  "},{"USED SLOTS  ","ЗАНЯТЫЕ СЛОТЫ  "},{"ITEM COUNT  ","ПРЕДМЕТОВ  "},
+   {"STACKS  ","СТАКОВ  "},{"INVENTORY  ","ИНВЕНТАРЬ  "},{"HOTBAR  ","ПАНЕЛЬ  "},{"CHUNK X  ","ЧАНК X  "},
+   {"CHUNK Z  ","ЧАНК Z  "},{"LOCAL X  ","ЛОКАЛЬНО X  "},{"LOCAL Z  ","ЛОКАЛЬНО Z  "},{"YAW  ","ПОВОРОТ  "},
+   {"PITCH  ","НАКЛОН  "},{"POS  ","ПОЗИЦИЯ  "},{"BLOCK  ","БЛОК  "},{"REGION  ","РЕГИОН  "},
+   {"XP  ","ОПЫТ  "},{"MOTION X  ","ДВИЖЕНИЕ X  "},{"MOTION Y  ","ДВИЖЕНИЕ Y  "},{"MOTION Z  ","ДВИЖЕНИЕ Z  "},
+   {"HAND COUNT  ","КОЛИЧЕСТВО В РУКЕ  "},{"DAMAGE  ","ИЗНОС  "},{"DURABILITY LEFT  ","ОСТАТОК ПРОЧНОСТИ  "},
+   {"EMPTY HOTBAR  ","ПУСТЫЕ СЛОТЫ ПАНЕЛИ  "},{"UNIQUE TYPES  ","РАЗНЫХ ПРЕДМЕТОВ  "},{"FULL STACKS  ","ПОЛНЫЕ СТАКИ  "},
+   {"ITEM ID  ","ID ПРЕДМЕТА  "},{"DAY  ","ДЕНЬ  "},{"DAY TICKS  ","ТИКИ ДНЯ  "},{"WORLD TICKS  ","ТИКИ МИРА  "}
+  };
+  for (String[] pair : words) if (line.startsWith(pair[0])) { line = pair[1] + line.substring(pair[0].length()); break; }
+  return line.replace("YES","ДА").replace("NO","НЕТ").replace("CLEAR","ЯСНО").replace("THUNDER","ГРОЗА").replace("RAIN","ДОЖДЬ").replace("EMPTY","ПУСТО");
+ }
+\n private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){if(c.player==null||c.world==null)return;int y=8;
+  for(var f:VisualFeatures.all()){if(!VisualSettings.isEnabled(f.id(),defaultEnabled(f.id())))continue;String line=translateLine(VisualFeatures.value(f,c));int w=c.textRenderer.getWidth(line);
    if(VisualSettings.background)ctx.fill(5,y-2,13+w,y+10,0xC9080E0B);
    ctx.drawText(c.textRenderer,Text.literal(line),8,y,VisualSettings.emeraldAccent?0xFF55FF99:0xFFF2F5F4,VisualSettings.shadow);
    y+=VisualSettings.compactHud?10:13;if(y>c.getWindow().getScaledHeight()-12)break;
