@@ -1,5 +1,10 @@
 {
   "key.minevisuals.open_menu": "Открыть меню MINE VISUALS",
+  "key.minevisuals.add_marker": "Сохранить метку координат",
+  "key.minevisuals.save_profile": "Сохранить профиль",
+  "key.minevisuals.load_profile": "Загрузить профиль",
+  "key.minevisuals.hud_editor": "Включить редактор HUD",
+  "key.minevisuals.hud_scale": "Изменить масштаб HUD",
   "category.minevisuals": "MINE VISUALS",
   "options.minevisuals.title": "Настройки MINE VISUALS"
 }
