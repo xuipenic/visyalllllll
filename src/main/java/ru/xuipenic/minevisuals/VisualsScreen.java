@@ -9,9 +9,9 @@ public class VisualsScreen extends Screen {
     private static final int GREEN = 0xFF63E6A5;
     private static final int WHITE = 0xFFF0F5F2;
     private static final int MUTED = 0xFF91A49A;
-    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS"};
-    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы"};
-    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи"};
+    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL"};
+    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств"};
+    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах"};
 
     private String selectedTab = "HUD";
     private int panelX, panelY, panelWidth, panelHeight, scroll;
@@ -57,6 +57,8 @@ public class VisualsScreen extends Screen {
         String id = f.id();
         if (id.startsWith("slot_")) return "Ячейка инвентаря №" + (Integer.parseInt(id.substring(5)) + 1);
         return switch (id) {
+            case "kill_emerald" -> "Emerald Burst"; case "kill_lightning" -> "Lightning Kill";
+            case "kill_soul" -> "Soul Explosion"; case "kill_star" -> "Star Kill"; case "kill_fire" -> "Fire Ring";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
             case "coord_x" -> "Координата X"; case "coord_y" -> "Координата Y"; case "coord_z" -> "Координата Z";
             case "chunk_x" -> "Координата чанка X"; case "chunk_z" -> "Координата чанка Z";
