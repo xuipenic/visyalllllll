@@ -9,7 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/** Client-side cosmetic particles when the local player defeats a living entity. */
+/** Client-side cosmetic particles when a nearby living entity dies. */
 public final class KillEffects {
     private static final Map<Integer, Float> LAST_HEALTH = new HashMap<>();
     private static final Set<Integer> SEEN = new HashSet<>();
@@ -33,8 +33,9 @@ public final class KillEffects {
             float health = entity.getHealth();
             Float previous = LAST_HEALTH.put(id, health);
 
-            if (previous != null && previous > 0.0F && health <= 0.0F
-                    && entity.getAttacker() == client.player) {
+            // The attacker's identity is not consistently available on the client.
+            // Detect the replicated health transition instead of relying on getAttacker().
+            if (previous != null && previous > 0.0F && health <= 0.0F) {
                 spawn(client, entity);
             }
         }
@@ -47,35 +48,35 @@ public final class KillEffects {
         double y = target.getY() + target.getHeight() * 0.55;
         double z = target.getZ();
 
-        if (VisualSettings.isEnabled("kill_emerald", false)) {
+        if (VisualSettings.isEnabled("kill_emerald", true)) {
             for (int i = 0; i < 24; i++) {
                 double angle = Math.PI * 2.0 * i / 24.0;
                 world.addParticle(ParticleTypes.HAPPY_VILLAGER, x, y, z,
                         Math.cos(angle) * 0.22, 0.08 + (i % 4) * 0.035, Math.sin(angle) * 0.22);
             }
         }
-        if (VisualSettings.isEnabled("kill_lightning", false)) {
+        if (VisualSettings.isEnabled("kill_lightning", true)) {
             for (int i = 0; i < 18; i++) {
                 double angle = Math.PI * 2.0 * i / 18.0;
                 world.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z,
                         Math.cos(angle) * 0.18, 0.12 + (i % 3) * 0.06, Math.sin(angle) * 0.18);
             }
         }
-        if (VisualSettings.isEnabled("kill_soul", false)) {
+        if (VisualSettings.isEnabled("kill_soul", true)) {
             for (int i = 0; i < 22; i++) {
                 double angle = Math.PI * 2.0 * i / 22.0;
                 world.addParticle(ParticleTypes.SOUL, x, y, z,
                         Math.cos(angle) * 0.12, 0.08 + (i % 5) * 0.04, Math.sin(angle) * 0.12);
             }
         }
-        if (VisualSettings.isEnabled("kill_star", false)) {
+        if (VisualSettings.isEnabled("kill_star", true)) {
             for (int i = 0; i < 20; i++) {
                 double angle = Math.PI * 2.0 * i / 20.0;
                 world.addParticle(ParticleTypes.END_ROD, x, y, z,
                         Math.cos(angle) * 0.16, 0.10 + (i % 4) * 0.05, Math.sin(angle) * 0.16);
             }
         }
-        if (VisualSettings.isEnabled("kill_fire", false)) {
+        if (VisualSettings.isEnabled("kill_fire", true)) {
             for (int i = 0; i < 28; i++) {
                 double angle = Math.PI * 2.0 * i / 28.0;
                 world.addParticle(ParticleTypes.FLAME, x + Math.cos(angle) * 0.55, y, z + Math.sin(angle) * 0.55,
