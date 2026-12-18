@@ -180,7 +180,13 @@ public final class VisualOverhaul {
                 && VisualSettings.isEnabled("damage_flash", false)) {
             damageFlash = 7;
         }
-        if (player.hurtTime > previousHurtTime && player.hurtTime > 0 && VisualSettings.isEnabled("damage_stars", false)) {\n            for (int i = 0; i < 8; i++) {\n                double a = Math.PI * 2.0 * i / 8.0;\n                client.world.addParticle(ParticleTypes.CRIT, player.getX(), player.getY() + 0.9, player.getZ(), Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.12);\n            }\n        }\n        previousHurtTime = player.hurtTime;
+        if (player.hurtTime > previousHurtTime && player.hurtTime > 0 && VisualSettings.isEnabled("damage_stars", false)) {
+            for (int i = 0; i < 8; i++) {
+                double a = Math.PI * 2.0 * i / 8.0;
+                client.world.addParticle(ParticleTypes.CRIT, player.getX(), player.getY() + 0.9, player.getZ(), Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.12);
+            }
+        }
+        previousHurtTime = player.hurtTime;
         if (damageFlash > 0) damageFlash--;
 
         if (VisualSettings.isEnabled("pickup_sparkles", false)) {
