@@ -6,5 +6,7 @@
   "key.minevisuals.hud_editor": "Включить редактор HUD",
   "key.minevisuals.hud_scale": "Изменить масштаб HUD",
   "category.minevisuals": "MINE VISUALS",
-  "options.minevisuals.title": "Настройки MINE VISUALS"
+  "options.minevisuals.title": "Настройки MINE VISUALS",
+  "key.minevisuals.toggle_hud": "Показать / скрыть HUD",
+  "key.minevisuals.toggle_better_near": "Включить / выключить Better Near"
 }
