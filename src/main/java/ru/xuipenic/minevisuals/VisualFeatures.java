@@ -86,6 +86,26 @@ public final class VisualFeatures {
   add("armor_indicator","Armor Indicator","VISUALS",c->"Компактный индикатор брони");
   add("hotbar_highlight","Hotbar Highlight","VISUALS",c->"Подсветка выбранного слота");
   add("pickup_sparkles","Pickup Sparkles","EFFECTS",c->"Искры при изменении инвентаря");
+  add("aura_crystal","Кристальная аура","EFFECTS",c->"Бирюзовые кристальные частицы вокруг игрока");
+  add("aura_soul","Духовная аура","EFFECTS",c->"Голубые частицы душ вокруг игрока");
+  add("aura_flame","Огненная аура","EFFECTS",c->"Мягкие огненные частицы вокруг игрока");
+  add("aura_hearts","Сердечная аура","EFFECTS",c->"Сердечки вокруг персонажа");
+  add("aura_enchant","Магическая аура","EFFECTS",c->"Частицы зачарования вокруг игрока");
+  add("trail_crystal","Кристальный след","EFFECTS",c->"Кристальные искры за игроком");
+  add("trail_soul","Духовный след","EFFECTS",c->"Духовные частицы за игроком");
+  add("trail_flame","Огненный след","EFFECTS",c->"Огненные частицы при беге");
+  add("trail_enchant","Магический след","EFFECTS",c->"Частицы зачарования при движении");
+  add("jump_effect","Эффект прыжка","EFFECTS",c->"Всплеск частиц при прыжке");
+  add("landing_effect","Эффект приземления","EFFECTS",c->"Кольцо частиц при приземлении");
+  add("water_bubbles","Пузырьки в воде","EFFECTS",c->"Декоративные пузырьки во время плавания");
+  add("sprint_sparks","Искры бега","EFFECTS",c->"Искры при быстром беге");
+  add("low_health_pulse","Пульс низкого здоровья","VISUALS",c->"Красная пульсация экрана при низком здоровье");
+  add("custom_crosshair","Изумрудный прицел","VISUALS",c->"Тонкий динамический изумрудный прицел");
+  add("center_dot","Точка прицела","VISUALS",c->"Маленькая точка в центре экрана");
+  add("world_time_panel","Панель времени мира","VISUALS",c->"Компактная панель игрового времени");
+  add("biome_panel","Панель биома","VISUALS",c->"Название текущего биома в отдельной панели");
+  add("speedometer","Спидометр","VISUALS",c->"Индикатор скорости движения");
+  add("totem_pop_particles","Частицы тотема","EFFECTS",c->"Дополнительные искры при срабатывании тотема");
 
   // 50 дополнительных безопасных информационных и визуальных HUD-модулей.
   add("system_date","Дата компьютера","HUD",c->"ДАТА  "+java.time.LocalDate.now());
