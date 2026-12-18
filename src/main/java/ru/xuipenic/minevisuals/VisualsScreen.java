@@ -9,23 +9,9 @@ public class VisualsScreen extends Screen {
     private static final int GREEN = 0xFF63E6A5;
     private static final int WHITE = 0xFFF0F5F2;
     private static final int MUTED = 0xFF91A49A;
-    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL", "VISUALS", "EFFECTS", "MUSIC", "GAMEPLAY", "COMPARE"};
-    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств", "Интерфейс", "Эффекты", "Музыка", "Геймплей", "Сравнение"};
-    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах", "Изменение HUD", "Частицы и анимации", "Плеер и управление", "Камера и управление", "MINE VISUALS vs PULSE"};
-    private static final String[][] COMPARE_ROWS = {
-        {"Кастомный прицел", "Есть", "Есть", "Базовая функция есть у обоих"},
-        {"Частицы и эффекты", "Есть", "Есть", "У каждого свои стили и наборы"},
-        {"Full Bright", "Есть", "Есть", "Повышенная яркость"},
-        {"HUD и информеры", "Есть", "Есть", "Разные панели и показатели"},
-        {"Информация о ближайших игроках", "Better Near", "Target HUD", "Разные задачи: дистанция и данные цели"},
-        {"Hitboxes", "Пока нет", "Есть", "Можно добавить отдельным модулем"},
-        {"Keystrokes / CPS", "Пока нет", "Есть", "Отображение клавиш и кликов"},
-        {"Tracer Lines", "Пока нет", "Есть", "Линии-направления к сущностям"},
-        {"Item Overlay", "Частично", "Есть", "У нас есть данные предметов и прочности"},
-        {"Метки и навигация", "Есть", "Есть", "У нас есть координатные метки"},
-        {"Косметические следы", "Есть", "Есть", "Ауры, следы и эффекты окружения"},
-        {"Профили и настройки", "Частично", "Есть", "Развитие системы профилей в планах"}
-    };
+    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL", "VISUALS", "EFFECTS", "MUSIC", "GAMEPLAY"};
+    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств", "Интерфейс", "Эффекты", "Музыка", "Геймплей"};
+    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах", "Изменение HUD", "Частицы и анимации", "Плеер и управление", "Камера и управление"};
 
     private String selectedTab = "HUD";
     private int panelX, panelY, panelWidth, panelHeight, scroll;
@@ -253,7 +239,7 @@ public class VisualsScreen extends Screen {
         // Sidebar categories
         ctx.drawText(textRenderer, "КАТЕГОРИИ", panelX + 22, panelY + 88, 0xFF64786D, false);
         for (int i = 0; i < TABS.length; i++) {
-            int y = panelY + 108 + i * 47;
+            int y = panelY + 108 + i * 55;
             boolean selected = selectedTab.equals(TABS[i]);
             boolean hover = mx >= panelX + 12 && mx <= panelX + sidebarWidth - 12 && my >= y && my <= y + 44;
             if (selected) {
@@ -272,9 +258,6 @@ public class VisualsScreen extends Screen {
         rounded(ctx, panelX + panelWidth - 164, panelY + 24, 136, 27, 8, 0xFF1A3024);
         ctx.drawTextWithShadow(textRenderer, "●  " + activeCount() + " ВКЛЮЧЕНО", panelX + panelWidth - 153, panelY + 33, GREEN);
 
-        if (selectedTab.equals("COMPARE")) {
-            renderComparison(ctx, mx, my);
-        } else {
         List<VisualFeatures.Feature> features = visible();
         int top = cardTop(), cw = cardWidth(), rowH = cardHeight() + rowGap(), rows = rowsVisible();
         int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
@@ -296,7 +279,6 @@ public class VisualsScreen extends Screen {
             int knob = enabled ? tx + 23 : tx + 3;
             rounded(ctx, knob, y + 23, 14, 15, 7, 0xFFEAF5EE);
         }
-        }
 
         int footerY = panelY + panelHeight - 48;
         ctx.fill(panelX + sidebarWidth + 28, footerY, panelX + panelWidth - 26, footerY + 1, 0xFF293A30);
@@ -305,36 +287,14 @@ public class VisualsScreen extends Screen {
         super.render(ctx, mx, my, delta);
     }
 
-    private void renderComparison(DrawContext ctx, int mx, int my) {
-        int cx = contentX(), top = cardTop(), cw = cardWidth();
-        int rowH = cardHeight() + rowGap(), rows = rowsVisible();
-        int maxScroll = Math.max(0, (COMPARE_ROWS.length + 1) / 2 - rows);
-        scroll = Math.max(0, Math.min(scroll, maxScroll));
-        for (int i = 0; i < COMPARE_ROWS.length; i++) {
-            int row = i / 2;
-            if (row < scroll || row >= scroll + rows) continue;
-            int col = i % 2;
-            int x = cx + col * (cw + 14);
-            int y = top + (row - scroll) * rowH;
-            boolean hover = mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight();
-            rounded(ctx, x, y, cw, cardHeight(), 9, hover ? 0xFF24382C : 0xFF1A2921);
-            ctx.fill(x, y, x + 3, y + cardHeight(), GREEN);
-            ctx.drawTextWithShadow(textRenderer, COMPARE_ROWS[i][0], x + 13, y + 8, WHITE);
-            ctx.drawText(textRenderer, "МЫ: " + COMPARE_ROWS[i][1] + "   •   PULSE: " + COMPARE_ROWS[i][2], x + 13, y + 25, GREEN, false);
-            ctx.drawText(textRenderer, COMPARE_ROWS[i][3], x + 13, y + 43, MUTED, false);
-        }
-        ctx.drawText(textRenderer, "Сравнение по открыто описанным функциям; это не тест производительности.", cx, panelY + panelHeight - 70, MUTED, false);
-    }
-
     @Override public boolean mouseClicked(double mx, double my, int button) {
         if (button == 0) {
             for (int i = 0; i < TABS.length; i++) {
-                int y = panelY + 108 + i * 47;
+                int y = panelY + 108 + i * 55;
                 if (mx >= panelX + 12 && mx <= panelX + sidebarWidth - 12 && my >= y && my <= y + 44) {
                     selectedTab = TABS[i]; scroll = 0; return true;
                 }
             }
-            if (selectedTab.equals("COMPARE")) return true;
             List<VisualFeatures.Feature> features = visible();
             int cx = contentX(), top = cardTop(), cw = cardWidth(), rowH = cardHeight() + rowGap(), rows = rowsVisible();
             for (int i = 0; i < features.size(); i++) {
@@ -353,8 +313,7 @@ public class VisualsScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
-        int itemCount = selectedTab.equals("COMPARE") ? COMPARE_ROWS.length : visible().size();
-        int max = Math.max(0, (itemCount + 1) / 2 - rowsVisible());
+        int max = Math.max(0, (visible().size() + 1) / 2 - rowsVisible());
         scroll = Math.max(0, Math.min(max, scroll - (int)Math.signum(vertical)));
         return true;
     }
