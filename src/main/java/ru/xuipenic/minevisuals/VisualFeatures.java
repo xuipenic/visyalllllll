@@ -142,6 +142,8 @@ public final class VisualFeatures {
   add("inventory_max_stack","Самый большой стак","ITEMS",c->{int n=0;for(int i=0;i<36;i++)n=Math.max(n,c.player.getInventory().getStack(i).getCount());return "МАКСИМАЛЬНЫЙ СТАК  "+n;});
   add("inventory_small_stacks","Неполные стаки в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()<s.getMaxCount())n++;}return "НЕПОЛНЫХ СТАКОВ  "+n;});
 
+  add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
+
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
  }
  private VisualFeatures(){}
