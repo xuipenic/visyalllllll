@@ -138,6 +138,7 @@ public final class MusicPlayer {
         }
     }
 
+    public static boolean isPlaying() { return playing; }
     public static String trackName() {
         return trackIndex >= 0 && trackIndex < TRACKS.size() ? TRACKS.get(trackIndex).getName() : "Трек не выбран";
     }
