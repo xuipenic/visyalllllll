@@ -24,10 +24,22 @@ public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding toggleBetterNearKey;
  private static KeyBinding toggleMusicPlayerKey;
  private static KeyBinding toggleMusicKey;
+ private static KeyBinding zoomKey;
+ private static KeyBinding sprintLockKey;
+ private static boolean sprintLocked=false;
+ private static boolean zoomActive=false;
+ private static int originalFov=70;
+ private static boolean originalBobView=true;
+ private static boolean originalAutoJump=true;
+ private static double originalGamma=1.0;
  private static boolean musicPlayerVisible = true;
  @Override public void onInitializeClient(){
   VisualSettings.load();
   MusicPlayer.init();
+  originalFov=MinecraftClient.getInstance().options.getFov().getValue();
+  originalBobView=MinecraftClient.getInstance().options.getBobView().getValue();
+  originalAutoJump=MinecraftClient.getInstance().options.getAutoJump().getValue();
+  originalGamma=MinecraftClient.getInstance().options.getGamma().getValue();
   ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
    dispatcher.register(literal("mvwaypoint")
     .then(argument("x", IntegerArgumentType.integer())
@@ -57,6 +69,8 @@ public class MineVisualsClient implements ClientModInitializer {
   toggleBetterNearKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_better_near",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_V,"category.minevisuals"));
   toggleMusicPlayerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music_player",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_J,"category.minevisuals"));
   toggleMusicKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_N,"category.minevisuals"));
+  zoomKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.zoom",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,"category.minevisuals"));
+  sprintLockKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.sprint_lock",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_G,"category.minevisuals"));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());
    while(addMarkerKey.wasPressed()){
@@ -70,6 +84,16 @@ public class MineVisualsClient implements ClientModInitializer {
    while(toggleBetterNearKey.wasPressed()){boolean enabled=!VisualSettings.isEnabled("better_near",false);VisualSettings.setEnabled("better_near",enabled);if(client.player!=null)client.player.sendMessage(Text.literal(enabled?"§a[MINE VISUALS] Better Near включён":"§7[MINE VISUALS] Better Near выключен"),false);}
    while(toggleMusicPlayerKey.wasPressed()){musicPlayerVisible=!musicPlayerVisible;}
    while(toggleMusicKey.wasPressed()){MusicPlayer.toggle();}
+   while(sprintLockKey.wasPressed()){sprintLocked=!sprintLocked;if(client.player!=null)client.player.sendMessage(Text.literal(sprintLocked?"§a[MINE VISUALS] Фиксация бега включена":"§7[MINE VISUALS] Фиксация бега выключена"),true);}
+   if(zoomKey.isPressed() && !zoomActive){zoomActive=true;client.options.getFov().setValue(30);}
+   else if(!zoomKey.isPressed() && zoomActive){zoomActive=false;client.options.getFov().setValue(originalFov);}
+   if(client.player!=null){
+    boolean forward=client.options.forwardKey.isPressed() && !client.player.isSneaking() && !client.player.isUsingItem();
+    if((VisualSettings.isEnabled("auto_sprint",false) || sprintLocked) && forward && !client.player.horizontalCollision && client.player.isOnGround())client.player.setSprinting(true);
+    if(VisualSettings.isEnabled("no_view_bobbing",false))client.options.getBobView().setValue(false);else client.options.getBobView().setValue(originalBobView);
+    if(VisualSettings.isEnabled("auto_jump",false))client.options.getAutoJump().setValue(true);else client.options.getAutoJump().setValue(originalAutoJump);
+    if(VisualSettings.isEnabled("fullbright",false))client.options.getGamma().setValue(16.0);else client.options.getGamma().setValue(originalGamma);
+   }
    if(VisualSettings.hudEditor && client.player!=null && org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(),GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS){int sw=client.getWindow().getScaledWidth(),sh=client.getWindow().getScaledHeight();VisualSettings.hudX=(int)(client.mouse.getX()*sw/client.getWindow().getWidth());VisualSettings.hudY=(int)(client.mouse.getY()*sh/client.getWindow().getHeight());}
    KillEffects.tick(client);
    VisualOverhaul.tick(client);
