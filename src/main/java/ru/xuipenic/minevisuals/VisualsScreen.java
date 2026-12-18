@@ -62,6 +62,7 @@ public class VisualsScreen extends Screen {
             case "pickup_sparkles" -> "Искры подбора"; case "armor_indicator" -> "Индикатор брони"; case "hotbar_highlight" -> "Подсветка хотбара";
             case "kill_emerald" -> "Emerald Burst"; case "kill_lightning" -> "Lightning Kill";
             case "kill_soul" -> "Soul Explosion"; case "kill_star" -> "Star Kill"; case "kill_fire" -> "Fire Ring"; case "kill_black_hole" -> "Чёрная дыра";
+            case "better_near" -> "Better Near — игроки рядом";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
             case "coord_x" -> "Координата X"; case "coord_y" -> "Координата Y"; case "coord_z" -> "Координата Z";
             case "chunk_x" -> "Координата чанка X"; case "chunk_z" -> "Координата чанка Z";
