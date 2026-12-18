@@ -130,6 +130,6 @@ public final class MusicPlayer {
         return trackIndex >= 0 && trackIndex < TRACKS.size() ? TRACKS.get(trackIndex).getName() : "Трек не выбран";
     }
     public static String status() { return error.isEmpty() ? (playing ? "ИГРАЕТ" : "ПАУЗА") : error; }
-    public static int trackCount() { scan(); return TRACKS.size(); }
+    public static int trackCount() { return TRACKS.size(); }
     public static int volumePercent() { return Math.round(volume * 100); }
 }
