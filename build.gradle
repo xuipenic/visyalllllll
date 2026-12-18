@@ -15,7 +15,12 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    bundledAudio
+}
+
 dependencies {
+    bundledAudio 'com.googlecode.soundlibs:mp3spi:1.9.5.4'
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
 
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
@@ -45,6 +50,12 @@ java {
 }
 
 jar {
+    // Bundle MP3 decoder libraries into the mod JAR so users do not install anything extra.
+    from {
+        configurations.bundledAudio.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
     from("LICENSE") {
         rename {
             "${it}_${project.archives_base_name}"
