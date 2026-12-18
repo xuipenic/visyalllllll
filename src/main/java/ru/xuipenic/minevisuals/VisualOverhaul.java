@@ -11,6 +11,7 @@ import java.util.Map;
 /** Lightweight client-only cosmetic effects. */
 public final class VisualOverhaul {
     private static int tick;
+    private static long sessionTicks;
     private static int previousHurtTime;
     private static int damageFlash;
     private static int pickupFlash;
@@ -29,6 +30,7 @@ public final class VisualOverhaul {
             return;
         }
         tick++;
+        sessionTicks++;
         var player = client.player;
 
         // Independent cosmetic particle styles.
@@ -290,6 +292,50 @@ public final class VisualOverhaul {
             int used = 0;
             for (int i = 0; i < 36; i++) if (!client.player.getInventory().getStack(i).isEmpty()) used++;
             drawPanel(ctx, client, "ИНВЕНТАРЬ  " + used + "/36  •  СВОБОДНО " + (36 - used), sw - 190, sh - 48);
+        }
+
+
+        int rightY = 8;
+        if (VisualSettings.isEnabled("durability_panel", false)) {
+            var held = client.player.getMainHandStack();
+            String durability = held.isDamageable() ? (held.getMaxDamage()-held.getDamage()) + " / " + held.getMaxDamage() : "НЕ ИЗНАШИВАЕТСЯ";
+            drawPanel(ctx, client, "ПРОЧНОСТЬ  " + durability, sw - 190, rightY); rightY += 18;
+        }
+        if (VisualSettings.isEnabled("potion_effects_panel", false)) {
+            var effects = client.player.getStatusEffects().stream().limit(4).toList();
+            if (effects.isEmpty()) { drawPanel(ctx, client, "ЗЕЛЬЯ  НЕТ ЭФФЕКТОВ", sw - 190, rightY); rightY += 18; }
+            else for (var effect : effects) {
+                String name = effect.getEffectType().value().getName().getString();
+                int seconds = effect.getDuration() / 20;
+                drawPanel(ctx, client, name + "  " + seconds + "с", sw - 190, rightY); rightY += 18;
+            }
+        }
+        if (VisualSettings.isEnabled("biome_temperature_panel", false)) {
+            float temp = client.world.getBiome(client.player.getBlockPos()).value().getTemperature();
+            drawPanel(ctx, client, String.format(java.util.Locale.ROOT, "ТЕМПЕРАТУРА  %.2f", temp), sw - 190, rightY); rightY += 18;
+        }
+        if (VisualSettings.isEnabled("movement_state_panel", false)) {
+            var p = client.player;
+            String state = p.isFallFlying() ? "ЭЛИТРЫ" : p.isSwimming() ? "ПЛАВАНИЕ" : p.isClimbing() ? "ЛАЗАНИЕ" : p.isSprinting() ? "БЕГ" : p.isSneaking() ? "КРАДЁТСЯ" : p.isOnGround() ? "ИДЁТ / СТОИТ" : "В ВОЗДУХЕ";
+            drawPanel(ctx, client, "ДВИЖЕНИЕ  " + state, sw - 190, rightY); rightY += 18;
+        }
+        if (VisualSettings.isEnabled("session_timer_panel", false)) {
+            long totalSeconds = sessionTicks / 20;
+            String elapsed = String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", totalSeconds / 3600, (totalSeconds / 60) % 60, totalSeconds % 60);
+            drawPanel(ctx, client, "СЕССИЯ  " + elapsed, sw - 190, rightY); rightY += 18;
+        }
+        if (VisualSettings.isEnabled("food_bar_custom", false)) {
+            int food = client.player.getHungerManager().getFoodLevel();
+            drawPanel(ctx, client, "ГОЛОД  " + "▰".repeat(Math.max(0, Math.min(20, food))) + "▱".repeat(20-Math.max(0, Math.min(20, food))), 8, sh - 84);
+        }
+        if (VisualSettings.isEnabled("xp_percent_bar", false)) {
+            int pct = Math.max(0, Math.min(100, Math.round(client.player.experienceProgress * 100)));
+            drawPanel(ctx, client, "ОПЫТ  " + "▰".repeat(pct / 5) + "▱".repeat(20 - pct / 5) + "  " + pct + "%", 8, sh - 102);
+        }
+        if (VisualSettings.isEnabled("day_progress_panel", false)) {
+            long time = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+            int pct = (int)(time * 100 / 24000L);
+            drawPanel(ctx, client, "ДЕНЬ  " + "▰".repeat(pct / 5) + "▱".repeat(20 - pct / 5) + "  " + pct + "%", 8, sh - 120);
         }
 
         int leftY = 8;
