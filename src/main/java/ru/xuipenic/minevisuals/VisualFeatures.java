@@ -232,8 +232,52 @@ public final class VisualFeatures {
   add("session_timer_panel","Таймер сессии","VISUALS",c->"СЕССИЯ  "+sessionTime());
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
 
+  add("batch40_world_seed","Сид мира","WORLD",c->"СИД МИРА  "+(c.world.getSeed()));
+  add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",c.player.getPos().distanceTo(c.world.getSpawnPos().toCenterPos())));
+  add("batch40_height_limit","Высота мира","WORLD",c->"ВЫСОТА МИРА  "+c.world.getBottomY()+"…"+c.world.getTopY());
+  add("batch40_local_light","Свет от блоков","WORLD",c->"БЛОЧНЫЙ СВЕТ  "+c.world.getLightLevel(net.minecraft.world.LightType.BLOCK,c.player.getBlockPos()));
+  add("batch40_sky_light","Свет неба","WORLD",c->"СВЕТ НЕБА  "+c.world.getLightLevel(net.minecraft.world.LightType.SKY,c.player.getBlockPos()));
+  add("batch40_chunk_loaded","Загружен чанк","WORLD",c->"ЧАНК ЗАГРУЖЕН  "+yes(c.world.isChunkLoaded(c.player.getBlockX()>>4,c.player.getBlockZ()>>4)));
+  add("batch40_submerged","Погружение","PLAYER",c->"ПОГРУЖЕНИЕ  "+yes(c.player.isSubmergedInWater()));
+  add("batch40_crouch_height","Приседает","PLAYER",c->"ПОЗА  "+(c.player.isInSneakingPose()?"НИЗКАЯ":"ОБЫЧНАЯ"));
+  add("batch40_fall_distance","Дистанция падения","PLAYER",c->String.format(Locale.ROOT,"ПАДЕНИЕ  %.1f БЛ.",c.player.fallDistance));
+  add("batch40_step_height","На земле / в воздухе","PLAYER",c->"ПОВЕРХНОСТЬ  "+(c.player.isOnGround()?"ЗЕМЛЯ":"ВОЗДУХ"));
+  add("batch40_xp_level_progress","Опыт до уровня","PLAYER",c->"ПРОГРЕСС УРОВНЯ  "+Math.round(c.player.experienceProgress*100)+"%");
+  add("batch40_absorption_hearts","Сердца поглощения","PLAYER",c->String.format(Locale.ROOT,"ЗОЛОТЫЕ СЕРДЦА  %.1f",c.player.getAbsorptionAmount()/2.0f));
+  add("batch40_attack_strength","Сила удара","PLAYER",c->"СИЛА УДАРА  "+Math.round(c.player.getAttackCooldownProgress(0.0F)*100)+"%");
+  add("batch40_walk_speed","Скорость ходьбы","PLAYER",c->String.format(Locale.ROOT,"ХОДЬБА  %.2f",Math.hypot(c.player.getVelocity().x,c.player.getVelocity().z)*20));
+  add("batch40_jump_state","Состояние прыжка","PLAYER",c->"ПРЫЖОК  "+(c.player.getVelocity().y>0.08?"ДА":"НЕТ"));
+  add("batch40_fall_flying","Элитры активны","PLAYER",c->"ЭЛИТРЫ  "+yes(c.player.isFallFlying()));
+  add("batch40_hand_item_count","Предметов в руке","ITEMS",c->"В РУКЕ  "+count(c.player.getMainHandStack()));
+  add("batch40_offhand_item_name","Предмет второй руки","ITEMS",c->"ВТОРАЯ РУКА  "+item(c.player.getOffHandStack()));
+  add("batch40_armor_slots","Надето брони","ITEMS",c->{int n=0;for(ItemStack s:c.player.getArmorItems())if(!s.isEmpty())n++;return "ЧАСТЕЙ БРОНИ  "+n+"/4";});
+  add("batch40_armor_names","Комплект брони","ITEMS",c->{StringJoiner j=new StringJoiner(", ");for(ItemStack s:c.player.getArmorItems())if(!s.isEmpty())j.add(s.getName().getString());return "БРОНЯ  "+(j.length()==0?"НЕТ":j.toString());});
+  add("batch40_hotbar_selected_name","Выбранный предмет","ITEMS",c->"ВЫБРАНО  "+item(c.player.getMainHandStack()));
+  add("batch40_hotbar_selected_count","Количество выбранного","ITEMS",c->"ВЫБРАНО ПРЕДМЕТОВ  "+count(c.player.getMainHandStack()));
+  add("batch40_inventory_free","Свободные места","ITEMS",c->"СВОБОДНО МЕСТ  "+emptySlots(c)+"/36");
+  add("batch40_inventory_types","Разнообразие инвентаря","ITEMS",c->"ВИДОВ ПРЕДМЕТОВ  "+uniqueTypes(c));
+  add("batch40_world_rain","Идёт дождь","WORLD",c->"ДОЖДЬ  "+yes(c.world.isRaining()));
+  add("batch40_world_thunder","Гроза","WORLD",c->"ГРОЗА  "+yes(c.world.isThundering()));
+  add("batch40_day_number","Номер дня","WORLD",c->"ДЕНЬ №  "+(c.world.getTimeOfDay()/24000L+1));
+  add("batch40_time_until_dawn","Время до рассвета","WORLD",c->{long t=Math.floorMod(c.world.getTimeOfDay(),24000L);long d=Math.floorMod(24000L-t,24000L);return "ДО РАССВЕТА  "+(d/1000)+" т."; });
+  add("batch40_biome_id","ID биома","WORLD",c->"ID БИОМА  "+c.world.getBiome(c.player.getBlockPos()).getKey().map(k->k.getValue().toString()).orElse("unknown"));
+  add("batch40_block_hardness_name","Блок под ногами (название)","WORLD",c->"ПОВЕРХНОСТЬ  "+c.world.getBlockState(c.player.getBlockPos().down()).getBlock().getName().getString());
+  add("batch40_target_fluid","Жидкость рядом","WORLD",c->"ЖИДКОСТЬ  "+c.world.getFluidState(c.player.getBlockPos()).getFluid().toString());
+  add("batch40_network_online","Соединение","WORLD",c->"СОЕДИНЕНИЕ  "+(c.getNetworkHandler()==null?"НЕТ":"АКТИВНО"));
+  add("batch40_player_list","Игроков в списке","WORLD",c->"СПИСОК ИГРОКОВ  "+(c.getNetworkHandler()==null?0:c.getNetworkHandler().getPlayerList().size()));
+  add("batch40_camera_mode","Режим камеры","HUD",c->"КАМЕРА  "+c.options.getPerspective().name());
+  add("batch40_game_fps","Частота кадров","HUD",c->"ЧАСТОТА КАДРОВ  "+c.getCurrentFps()+" FPS");
+  add("batch40_system_clock","Системные часы","HUD",c->"СИСТЕМНОЕ ВРЕМЯ  "+java.time.LocalTime.now().withNano(0));
+  add("batch40_session_uptime","Время игры","HUD",c->"ВРЕМЯ СЕССИИ  "+sessionTime());
+  add("batch40_player_dimension","Мир игрока","HUD",c->"ТЕКУЩЕЕ ИЗМЕРЕНИЕ  "+c.world.getRegistryKey().getValue().getPath());
+  add("batch40_coords_compact","Координаты кратко","HUD",c->"X"+c.player.getBlockX()+" Y"+c.player.getBlockY()+" Z"+c.player.getBlockZ());
+  add("batch40_direction_short","Курс","HUD",c->"КУРС  "+c.player.getHorizontalFacing().asString().toUpperCase(Locale.ROOT));
+  add("batch40_position_decimal","Позиция точная","HUD",c->String.format(Locale.ROOT,"ПОЗИЦИЯ  %.1f, %.1f, %.1f",c.player.getX(),c.player.getY(),c.player.getZ()));
+
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
  }
+ private static final long SESSION_START=System.currentTimeMillis();
+ private static String sessionTime(){long s=Math.max(0,(System.currentTimeMillis()-SESSION_START)/1000);return String.format(Locale.ROOT,"%02d:%02d:%02d",s/3600,(s/60)%60,s%60);}
  private VisualFeatures(){}
  private static void add(String id,String name,String cat,Function<MinecraftClient,String> fn){ALL.add(new Feature(id,name,cat,fn));}
  public static List<Feature> all(){return ALL;}
