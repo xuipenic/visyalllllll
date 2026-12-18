@@ -86,6 +86,18 @@ public class VisualsScreen extends Screen {
             case "fps_panel" -> "FPS на экране";
             case "day_phase_panel" -> "Фаза дня на экране";
             case "light_level_panel" -> "Освещённость на экране";
+            case "elytra_trail" -> "След элитр";
+            case "water_entry_splash" -> "Всплеск при входе в воду";
+            case "water_exit_splash" -> "Брызги при выходе из воды";
+            case "night_fireflies" -> "Ночные светлячки";
+            case "potion_aura" -> "Магия зелий";
+            case "rain_mist" -> "Дождевые капли";
+            case "lava_sparks" -> "Искры лавы";
+            case "damage_stars" -> "Звёзды при получении урона";
+            case "walking_sparkles" -> "Искры при ходьбе";
+            case "world_info_panel" -> "Панель мира";
+            case "position_panel" -> "Панель позиции";
+            case "inventory_summary_panel" -> "Сводка инвентаря";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
             case "coord_x" -> "Координата X"; case "coord_y" -> "Координата Y"; case "coord_z" -> "Координата Z";
             case "chunk_x" -> "Координата чанка X"; case "chunk_z" -> "Координата чанка Z";
