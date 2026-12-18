@@ -114,15 +114,35 @@ public class MineVisualsClient implements ClientModInitializer {
   ctx.drawTextWithShadow(c.textRenderer, Text.literal(label), x, 13, 0xFF8BFFB5);
  }
  private static void renderMusicPlayer(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
-  if(c.player==null||c.world==null||!musicPlayerVisible)return;
-  int x=c.getWindow().getScaledWidth()-190,y=18,w=174,h=58;
-  rounded(ctx,x,y,w,76,9,0xD90A120E);
-  rounded(ctx,x,y,w,3,2,0xFF63E6A5);
-  ctx.drawTextWithShadow(c.textRenderer,Text.literal("MINE VISUALS PLAYER"),x+10,y+8,0xFF8BFFB5);
-  ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.trackName()),x+10,y+23,0xFFF0F5F2,false);
-  ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.status()),x+10,y+38,MusicPlayer.status().equals("ИГРАЕТ")?0xFF63E6A5:0xFFB5C8BC,false);
-  ctx.drawText(c.textRenderer,Text.literal("N — пуск/пауза   J — скрыть"),x+10,y+53,0xFF9BEFC0,false);
-  ctx.drawText(c.textRenderer,Text.literal("ГРОМКОСТЬ  "+MusicPlayer.volumePercent()+"%   •   ТРЕКОВ  "+MusicPlayer.trackCount()),x+10,y+65,0xFF91A49A,false);
+  if(c.player==null||c.world==null)return;
+  int sw=c.getWindow().getScaledWidth(), sh=c.getWindow().getScaledHeight();
+  if(musicPlayerVisible){
+   int x=sw-222,y=18,w=206,h=91;
+   rounded(ctx,x,y,w,h,10,0xE00A120E);
+   rounded(ctx,x,y,w,3,2,0xFF63E6A5);
+   ctx.drawTextWithShadow(c.textRenderer,Text.literal("MINE VISUALS PLAYER"),x+10,y+8,0xFF8BFFB5);
+   ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.trackName()),x+10,y+22,0xFFF0F5F2,false);
+   ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.status()),x+10,y+36,MusicPlayer.status().equals("ИГРАЕТ")?0xFF63E6A5:0xFFB5C8BC,false);
+   ctx.fill(x+10,y+51,x+w-10,y+54,0xFF293A30);
+   int progress=(w-20)*MusicPlayer.progressPercent()/100;
+   if(progress>0)ctx.fill(x+10,y+51,x+10+progress,y+54,0xFF63E6A5);
+   ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.timeLabel()),x+10,y+59,0xFF91A49A,false);
+   ctx.drawText(c.textRenderer,Text.literal("N — пуск/пауза   J — скрыть"),x+10,y+74,0xFF9BEFC0,false);
+  }
+  String lyric=MusicPlayer.karaokeLine();
+  String next=MusicPlayer.karaokeNextLine();
+  if(!lyric.isEmpty() && MusicPlayer.durationSeconds()>0){
+   int boxW=Math.min(sw-24,Math.max(260,c.textRenderer.getWidth(lyric)+36));
+   int x=(sw-boxW)/2,y=sh-76;
+   rounded(ctx,x,y,boxW,54,10,0xD908100C);
+   rounded(ctx,x,y,boxW,2,1,0xFF63E6A5);
+   int textW=c.textRenderer.getWidth(lyric);
+   ctx.drawTextWithShadow(c.textRenderer,Text.literal(lyric),(sw-textW)/2,y+13,0xFFB5FFD1);
+   if(!next.isEmpty()){
+    int nextW=c.textRenderer.getWidth(next);
+    ctx.drawText(c.textRenderer,Text.literal(next),(sw-nextW)/2,y+32,0xFF71877A,false);
+   }
+  }
  }
  private static void renderBetterNear(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
   if(c.player==null||c.world==null||!VisualSettings.isEnabled("better_near",false))return;
