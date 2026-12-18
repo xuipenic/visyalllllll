@@ -25,7 +25,7 @@ public final class MusicPlayer {
 
     private static void scan() {
         TRACKS.clear();
-        File[] files = DIRECTORY.listFiles((dir, name) -> name.toLowerCase(java.util.Locale.ROOT).endsWith(".wav"));
+        File[] files = DIRECTORY.listFiles((dir, name) -> (name.toLowerCase(java.util.Locale.ROOT).endsWith(".wav") || name.toLowerCase(java.util.Locale.ROOT).endsWith(".mp3")));
         if (files != null) {
             java.util.Arrays.sort(files, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
             TRACKS.addAll(List.of(files));
@@ -42,7 +42,7 @@ public final class MusicPlayer {
     public static void playFirst() {
         scan();
         if (TRACKS.isEmpty()) {
-            error = "Добавь .wav в config/mine-visuals-music";
+            error = "Добавь .mp3 или .wav в config/mine-visuals-music";
             playing = false;
             return;
         }
@@ -51,7 +51,7 @@ public final class MusicPlayer {
 
     public static void next() {
         scan();
-        if (TRACKS.isEmpty()) { error = "Нет WAV-треков"; return; }
+        if (TRACKS.isEmpty()) { error = "Нет MP3/WAV-треков"; return; }
         play((trackIndex + 1 + TRACKS.size()) % TRACKS.size());
     }
 
@@ -65,10 +65,22 @@ public final class MusicPlayer {
         closeClip();
         try {
             trackIndex = index;
-            AudioInputStream stream = AudioSystem.getAudioInputStream(TRACKS.get(trackIndex));
+            AudioInputStream source = AudioSystem.getAudioInputStream(TRACKS.get(trackIndex));
+            AudioFormat input = source.getFormat();
+            AudioFormat pcm = new AudioFormat(
+                    AudioFormat.Encoding.PCM_SIGNED,
+                    input.getSampleRate(),
+                    16,
+                    input.getChannels(),
+                    input.getChannels() * 2,
+                    input.getSampleRate(),
+                    false
+            );
+            AudioInputStream decoded = AudioSystem.getAudioInputStream(pcm, source);
             clip = AudioSystem.getClip();
-            clip.open(stream);
-            stream.close();
+            clip.open(decoded);
+            decoded.close();
+            source.close();
             applyVolume();
             clip.addLineListener(event -> {
                 if (event.getType() == LineEvent.Type.STOP && clip != null && clip.isOpen()
@@ -81,7 +93,7 @@ public final class MusicPlayer {
             error = "";
         } catch (Exception exception) {
             playing = false;
-            error = "Не удалось открыть WAV: " + exception.getClass().getSimpleName();
+            error = "Ошибка аудио: " + exception.getClass().getSimpleName();
             closeClip();
         }
     }
