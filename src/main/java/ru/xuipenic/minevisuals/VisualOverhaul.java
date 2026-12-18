@@ -338,6 +338,28 @@ public final class VisualOverhaul {
             drawPanel(ctx, client, "ДЕНЬ  " + "▰".repeat(pct / 5) + "▱".repeat(20 - pct / 5) + "  " + pct + "%", 8, sh - 120);
         }
 
+        int extraY = 8;
+        if (VisualSettings.isEnabled("world_age_panel", false)) { drawPanel(ctx, client, "ВОЗРАСТ МИРА  " + (client.world.getTimeOfDay()/24000L+1), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("day_clock_panel", false)) { long t=Math.floorMod(client.world.getTimeOfDay(),24000L); drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"ЧАСЫ МИРА  %02d:%02d",(t/1000+6)%24,(t%1000)*60/1000), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("weather_status_panel", false)) { drawPanel(ctx, client, "ПОГОДА  " + (client.world.isThundering()?"ГРОЗА":client.world.isRaining()?"ДОЖДЬ":"ЯСНО"), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("dimension_panel", false)) { drawPanel(ctx, client, "ИЗМЕРЕНИЕ  " + client.world.getRegistryKey().getValue().getPath(), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("chunk_panel", false)) { drawPanel(ctx, client, "ЧАНК  " + (client.player.getBlockX()>>4) + " / " + (client.player.getBlockZ()>>4), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("facing_panel", false)) { drawPanel(ctx, client, "СТОРОНА  " + client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("yaw_pitch_panel", false)) { drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"КАМЕРА  %.1f / %.1f",client.player.getYaw(),client.player.getPitch()), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("health_percent_panel", false)) { drawPanel(ctx, client, "ЗДОРОВЬЕ  " + Math.round(100*client.player.getHealth()/Math.max(1,client.player.getMaxHealth())) + "%", 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("absorption_panel", false)) { drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"ПОГЛОЩЕНИЕ  %.1f",client.player.getAbsorptionAmount()), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("air_supply_panel", false)) { drawPanel(ctx, client, "ВОЗДУХ  " + client.player.getAir() + " / " + client.player.getMaxAir(), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("food_percent_panel", false)) { drawPanel(ctx, client, "ГОЛОД  " + (client.player.getHungerManager().getFoodLevel()*5) + "%", 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("saturation_panel", false)) { drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"НАСЫЩЕНИЕ  %.1f",client.player.getHungerManager().getSaturationLevel()), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("armor_durability_panel", false)) { int n=0; for(var st:client.player.getArmorItems()) if(st.isDamageable()) n+=st.getMaxDamage()-st.getDamage(); drawPanel(ctx, client, "ПРОЧНОСТЬ БРОНИ  " + n, sw-190, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("offhand_durability_panel", false)) { var st=client.player.getOffHandStack(); drawPanel(ctx, client, "ВТОРАЯ РУКА  " + (st.isDamageable()?(st.getMaxDamage()-st.getDamage())+"/"+st.getMaxDamage():"—"), sw-190, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("selected_slot_panel", false)) { drawPanel(ctx, client, "СЛОТ  " + (client.player.getInventory().selectedSlot+1) + " / 9", sw-190, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("hotbar_items_panel", false)) { int n=0; for(int i=0;i<9;i++) n+=client.player.getInventory().getStack(i).getCount(); drawPanel(ctx, client, "ПРЕДМЕТОВ ХОТБАРА  " + n, sw-190, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("effects_count_panel", false)) { drawPanel(ctx, client, "ЭФФЕКТЫ  " + client.player.getStatusEffects().size(), sw-190, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("fire_status_panel", false)) { drawPanel(ctx, client, "ГОРЕНИЕ  " + (client.player.isOnFire()?"ДА":"НЕТ"), sw-190, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("water_status_panel", false)) { drawPanel(ctx, client, "В ВОДЕ  " + (client.player.isTouchingWater()?"ДА":"НЕТ"), sw-190, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("target_position_panel", false)) { drawPanel(ctx, client, "ПОД НОГАМИ  " + client.player.getBlockPos().down().toShortString(), sw-190, extraY); extraY += 18; }
+
         int leftY = 8;
         if (VisualSettings.isEnabled("ping_panel", false)) {
             var network = client.getNetworkHandler();
