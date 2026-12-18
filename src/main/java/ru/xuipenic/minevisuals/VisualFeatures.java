@@ -232,7 +232,7 @@ public final class VisualFeatures {
   add("session_timer_panel","Таймер сессии","VISUALS",c->"СЕССИЯ  "+sessionTime());
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
 
-  add("batch40_world_seed","Сид мира","WORLD",c->"СИД МИРА  "+(c.world.getSeed()));
+  add("batch40_world_seed","Сид мира","WORLD",c->"СИД МИРА  НЕДОСТУПЕН В КЛИЕНТЕ");
   add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",c.player.getPos().distanceTo(c.world.getSpawnPos().toCenterPos())));
   add("batch40_height_limit","Высота мира","WORLD",c->"ВЫСОТА МИРА  "+c.world.getBottomY()+"…"+c.world.getTopY());
   add("batch40_local_light","Свет от блоков","WORLD",c->"БЛОЧНЫЙ СВЕТ  "+c.world.getLightLevel(net.minecraft.world.LightType.BLOCK,c.player.getBlockPos()));
