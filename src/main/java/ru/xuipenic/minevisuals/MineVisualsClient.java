@@ -31,14 +31,11 @@ public class MineVisualsClient implements ClientModInitializer {
  private static boolean originalBobView=true;
  private static boolean originalAutoJump=true;
  private static double originalGamma=1.0;
+ private static boolean originalsCaptured=false;
  private static boolean musicPlayerVisible = true;
  @Override public void onInitializeClient(){
   VisualSettings.load();
   MusicPlayer.init();
-  originalFov=MinecraftClient.getInstance().options.getFov().getValue();
-  originalBobView=MinecraftClient.getInstance().options.getBobView().getValue();
-  originalAutoJump=MinecraftClient.getInstance().options.getAutoJump().getValue();
-  originalGamma=MinecraftClient.getInstance().options.getGamma().getValue();
   ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
    dispatcher.register(literal("mvwaypoint")
     .then(argument("x", IntegerArgumentType.integer())
@@ -71,6 +68,13 @@ public class MineVisualsClient implements ClientModInitializer {
   zoomKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.zoom",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,"category.minevisuals"));
   sprintLockKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.sprint_lock",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_G,"category.minevisuals"));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
+   if(!originalsCaptured && client.options!=null){
+    originalFov=client.options.getFov().getValue();
+    originalBobView=client.options.getBobView().getValue();
+    originalAutoJump=client.options.getAutoJump().getValue();
+    originalGamma=client.options.getGamma().getValue();
+    originalsCaptured=true;
+   }
    while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());
    while(addMarkerKey.wasPressed()){
     if(client.player!=null){VisualSettings.saveMarker(client.player.getBlockX(),client.player.getBlockY(),client.player.getBlockZ());client.player.sendMessage(Text.literal("§a[MINE VISUALS] Метка сохранена: §f"+VisualSettings.lastMarker),false);}
