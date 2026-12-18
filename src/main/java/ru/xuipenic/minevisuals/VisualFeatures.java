@@ -190,6 +190,16 @@ public final class VisualFeatures {
   add("position_panel","Панель позиции","VISUALS",c->"Точные координаты персонажа");
   add("inventory_summary_panel","Сводка инвентаря","VISUALS",c->"Количество занятых и свободных слотов");
 
+
+  add("food_bar_custom","Шкала голода","VISUALS",c->"Полоска заполнения голода");
+  add("xp_percent_bar","Шкала опыта","VISUALS",c->"Компактная полоса прогресса опыта");
+  add("durability_panel","Прочность в руке","VISUALS",c->"Прочность выбранного предмета");
+  add("potion_effects_panel","Эффекты зелий","VISUALS",c->"Список активных эффектов и времени");
+  add("biome_temperature_panel","Температура биома","VISUALS",c->"Температура текущего биома");
+  add("day_progress_panel","Прогресс дня","VISUALS",c->"Полоса прогресса игрового дня");
+  add("session_timer_panel","Таймер сессии","VISUALS",c->"Время с начала текущей сессии");
+  add("movement_state_panel","Состояние движения","VISUALS",c->"Текущий режим движения персонажа");
+
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
 
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
