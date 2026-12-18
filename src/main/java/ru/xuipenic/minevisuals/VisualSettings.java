@@ -28,7 +28,7 @@ public final class VisualSettings {
     public static int hudX = 8;
     public static int hudY = 8;
     public static float hudScale = 1.0f;
-    public static boolean hudEditor = false;
+    public static boolean hudEditor = false;\n    public static boolean hudVisible = true;
 
     private VisualSettings() {}
     public static boolean isEnabled(String id, boolean fallback) { return enabled.getOrDefault(id, fallback); }
@@ -122,7 +122,7 @@ public final class VisualSettings {
         json.addProperty("waypointSet", waypointSet);
         json.addProperty("hudX", hudX);
         json.addProperty("hudY", hudY);
-        json.addProperty("hudScale", hudScale);
+        json.addProperty("hudScale", hudScale);\n        json.addProperty("hudVisible", hudVisible);
         try {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(json));
