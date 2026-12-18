@@ -8,5 +8,6 @@
   "category.minevisuals": "MINE VISUALS",
   "options.minevisuals.title": "Настройки MINE VISUALS",
   "key.minevisuals.toggle_hud": "Показать / скрыть HUD",
-  "key.minevisuals.toggle_better_near": "Включить / выключить Better Near"
+  "key.minevisuals.toggle_better_near": "Включить / выключить Better Near",
+  "key.minevisuals.toggle_music_player": "Включить / выключить музыку"
 }
