@@ -202,6 +202,60 @@ public final class VisualOverhaul {
             double speed = Math.hypot(client.player.getVelocity().x, client.player.getVelocity().z) * 20.0;
             drawPanel(ctx, client, String.format(java.util.Locale.ROOT, "СКОРОСТЬ  %.2f м/с", speed), sw - 150, 8);
         }
+
+        int leftY = 8;
+        if (VisualSettings.isEnabled("ping_panel", false)) {
+            var network = client.getNetworkHandler();
+            var entry = network == null ? null : network.getPlayerListEntry(client.player.getUuid());
+            drawPanel(ctx, client, "ПИНГ  " + (entry == null ? "—" : entry.getLatency() + " мс"), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("direction_compass", false)) {
+            drawPanel(ctx, client, "НАПРАВЛЕНИЕ  " + client.player.getHorizontalFacing().asString().toUpperCase(java.util.Locale.ROOT), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("coords_panel", false)) {
+            drawPanel(ctx, client, "XYZ  " + client.player.getBlockX() + " / " + client.player.getBlockY() + " / " + client.player.getBlockZ(), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("health_text_panel", false)) {
+            drawPanel(ctx, client, String.format(java.util.Locale.ROOT, "ЗДОРОВЬЕ  %.1f / %.1f", client.player.getHealth(), client.player.getMaxHealth()), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("hunger_text_panel", false)) {
+            drawPanel(ctx, client, "ГОЛОД  " + client.player.getHungerManager().getFoodLevel() + " / 20", 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("xp_text_panel", false)) {
+            drawPanel(ctx, client, "УРОВЕНЬ  " + client.player.experienceLevel + "  •  " + Math.round(client.player.experienceProgress * 100) + "%", 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("armor_text_panel", false)) {
+            drawPanel(ctx, client, "БРОНЯ  " + client.player.getArmor() + " / 20", 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("main_hand_panel", false)) {
+            var stack = client.player.getMainHandStack();
+            drawPanel(ctx, client, "РУКА  " + (stack.isEmpty() ? "ПУСТО" : stack.getName().getString() + " ×" + stack.getCount()), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("offhand_panel", false)) {
+            var stack = client.player.getOffHandStack();
+            drawPanel(ctx, client, "ВТОРАЯ РУКА  " + (stack.isEmpty() ? "ПУСТО" : stack.getName().getString() + " ×" + stack.getCount()), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("fps_panel", false)) {
+            drawPanel(ctx, client, "FPS  " + client.getCurrentFps(), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("day_phase_panel", false)) {
+            long time = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+            drawPanel(ctx, client, "ВРЕМЯ  " + (time < 6000 ? "УТРО" : time < 12000 ? "ДЕНЬ" : time < 18000 ? "ВЕЧЕР" : "НОЧЬ"), 8, leftY);
+            leftY += 18;
+        }
+        if (VisualSettings.isEnabled("light_level_panel", false)) {
+            drawPanel(ctx, client, "СВЕТ  " + client.world.getLightLevel(client.player.getBlockPos()) + " / 15", 8, leftY);
+        }
     }
 
     private static void drawPanel(DrawContext ctx, MinecraftClient client, String text, int x, int y) {
