@@ -22,6 +22,9 @@ public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding hudScaleKey;
  private static KeyBinding toggleHudKey;
  private static KeyBinding toggleBetterNearKey;
+ private static KeyBinding toggleMusicPlayerKey;
+ private static boolean musicMuted = false;
+ private static float previousMusicVolume = 1.0f;
  @Override public void onInitializeClient(){
   VisualSettings.load();
   ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
@@ -51,6 +54,7 @@ public class MineVisualsClient implements ClientModInitializer {
   hudScaleKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_scale",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F10,"category.minevisuals"));
   toggleHudKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_hud",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_M,"category.minevisuals"));
   toggleBetterNearKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_better_near",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_V,"category.minevisuals"));
+  toggleMusicPlayerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music_player",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_P,"category.minevisuals"));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());
    while(addMarkerKey.wasPressed()){
@@ -62,11 +66,12 @@ public class MineVisualsClient implements ClientModInitializer {
    while(hudScaleKey.wasPressed()){VisualSettings.hudScale=VisualSettings.hudScale>=1.8f?0.6f:VisualSettings.hudScale+0.2f;VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Масштаб HUD: "+String.format(java.util.Locale.ROOT,"%.1f",VisualSettings.hudScale)+"x"),false);}
    while(toggleHudKey.wasPressed()){VisualSettings.hudVisible=!VisualSettings.hudVisible;VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal(VisualSettings.hudVisible?"§a[MINE VISUALS] HUD включён":"§7[MINE VISUALS] HUD выключен"),false);}
    while(toggleBetterNearKey.wasPressed()){boolean enabled=!VisualSettings.isEnabled("better_near",false);VisualSettings.setEnabled("better_near",enabled);if(client.player!=null)client.player.sendMessage(Text.literal(enabled?"§a[MINE VISUALS] Better Near включён":"§7[MINE VISUALS] Better Near выключен"),false);}
+   while(toggleMusicPlayerKey.wasPressed()){if(client.options!=null){var category=net.minecraft.sound.SoundCategory.MUSIC;float current=client.options.getSoundVolume(category);if(!musicMuted){previousMusicVolume=current;client.options.setSoundVolume(category,0.0f);musicMuted=true;}else{client.options.setSoundVolume(category,Math.max(0.01f,previousMusicVolume));musicMuted=false;}}}
    if(VisualSettings.hudEditor && client.player!=null && org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(),GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS){int sw=client.getWindow().getScaledWidth(),sh=client.getWindow().getScaledHeight();VisualSettings.hudX=(int)(client.mouse.getX()*sw/client.getWindow().getWidth());VisualSettings.hudY=(int)(client.mouse.getY()*sh/client.getWindow().getHeight());}
    KillEffects.tick(client);
    VisualOverhaul.tick(client);
   });
-  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);renderWaypoint(client,ctx);renderBetterNear(client,ctx);VisualOverhaul.renderHud(client,ctx);});
+  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);renderWaypoint(client,ctx);renderBetterNear(client,ctx);renderMusicPlayer(client,ctx);VisualOverhaul.renderHud(client,ctx);});
  }
  private static boolean defaultEnabled(String id){return switch(id){case "fps","clock","coords","health","armor","hunger","level","facing","biome","weather"->true;default->false;};}
  private static String translateLine(String line) {
@@ -104,6 +109,20 @@ public class MineVisualsClient implements ClientModInitializer {
   int x = (c.getWindow().getScaledWidth() - c.textRenderer.getWidth(label)) / 2;
   ctx.fill(x - 7, 8, x + c.textRenderer.getWidth(label) + 7, 25, 0xC9080E0B);
   ctx.drawTextWithShadow(c.textRenderer, Text.literal(label), x, 13, 0xFF8BFFB5);
+ }
+ private static void renderMusicPlayer(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
+  if(c.player==null||c.world==null)return;
+  int x=c.getWindow().getScaledWidth()-190,y=18,w=174,h=58;
+  rounded(ctx,x,y,w,h,9,0xD90A120E);
+  rounded(ctx,x,y,w,3,2,0xFF63E6A5);
+  ctx.drawTextWithShadow(c.textRenderer,Text.literal("MINE VISUALS PLAYER"),x+10,y+9,0xFF8BFFB5);
+  ctx.drawText(c.textRenderer,Text.literal("Музыка Minecraft"),x+10,y+25,0xFFF0F5F2,false);
+  float volume=c.options.getSoundVolume(net.minecraft.sound.SoundCategory.MUSIC);
+  String state=volume<=0.001f?"ВЫКЛЮЧЕНА  •  P":"ВКЛЮЧЕНА  •  P";
+  ctx.drawText(c.textRenderer,Text.literal(state),x+10,y+41,volume<=0.001f?0xFFFFB477:0xFF9BEFC0,false);
+  int barX=x+10,barY=y+53;
+  ctx.fill(barX,barY,barX+154,barY+2,0xFF35483D);
+  ctx.fill(barX,barY,barX+(int)(154*volume),barY+2,0xFF63E6A5);
  }
  private static void renderBetterNear(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
   if(c.player==null||c.world==null||!VisualSettings.isEnabled("better_near",false))return;
