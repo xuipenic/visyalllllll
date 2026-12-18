@@ -176,6 +176,20 @@ public final class VisualFeatures {
   add("day_phase_panel","Фаза дня на экране","VISUALS",c->{long t=Math.floorMod(c.world.getTimeOfDay(),24000L);return "ВРЕМЯ  "+(t<6000?"УТРО":t<12000?"ДЕНЬ":t<18000?"ВЕЧЕР":"НОЧЬ");});
   add("light_level_panel","Освещённость на экране","VISUALS",c->"СВЕТ  "+c.world.getLightLevel(c.player.getBlockPos())+" / 15");
 
+
+  add("elytra_trail","След элитр","EFFECTS",c->"Светящиеся частицы позади игрока во время полёта");
+  add("water_entry_splash","Всплеск при входе в воду","EFFECTS",c->"Кольцо брызг при входе в воду");
+  add("water_exit_splash","Брызги при выходе из воды","EFFECTS",c->"Брызги при выходе из воды");
+  add("night_fireflies","Ночные светлячки","EFFECTS",c->"Редкие светящиеся частицы ночью");
+  add("potion_aura","Магия зелий","EFFECTS",c->"Фиолетовые частицы при активных эффектах зелий");
+  add("rain_mist","Дождевые капли","EFFECTS",c->"Лёгкие капли вокруг игрока во время дождя");
+  add("lava_sparks","Искры лавы","EFFECTS",c->"Декоративные искры рядом с лавой");
+  add("damage_stars","Звёзды при получении урона","EFFECTS",c->"Короткий всплеск частиц при получении урона");
+  add("walking_sparkles","Искры при ходьбе","EFFECTS",c->"Мягкие частицы во время движения по земле");
+  add("world_info_panel","Панель мира","VISUALS",c->"Измерение и текущий биом");
+  add("position_panel","Панель позиции","VISUALS",c->"Точные координаты персонажа");
+  add("inventory_summary_panel","Сводка инвентаря","VISUALS",c->"Количество занятых и свободных слотов");
+
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
 
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
