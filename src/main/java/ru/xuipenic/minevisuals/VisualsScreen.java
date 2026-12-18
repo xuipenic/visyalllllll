@@ -64,6 +64,16 @@ public class VisualsScreen extends Screen {
             case "kill_soul" -> "Soul Explosion"; case "kill_star" -> "Star Kill"; case "kill_fire" -> "Fire Ring"; case "kill_black_hole" -> "Чёрная дыра";
             case "better_near" -> "Better Near — игроки рядом";
             case "music_toggle" -> "Музыка: вкл / пауза";
+            case "aura_crystal" -> "Кристальная аура"; case "aura_soul" -> "Духовная аура";
+            case "aura_flame" -> "Огненная аура"; case "aura_hearts" -> "Сердечная аура";
+            case "aura_enchant" -> "Магическая аура"; case "trail_crystal" -> "Кристальный след";
+            case "trail_soul" -> "Духовный след"; case "trail_flame" -> "Огненный след";
+            case "trail_enchant" -> "Магический след"; case "jump_effect" -> "Эффект прыжка";
+            case "landing_effect" -> "Эффект приземления"; case "water_bubbles" -> "Пузырьки в воде";
+            case "sprint_sparks" -> "Искры бега"; case "low_health_pulse" -> "Пульс низкого здоровья";
+            case "custom_crosshair" -> "Изумрудный прицел"; case "center_dot" -> "Точка прицела";
+            case "world_time_panel" -> "Панель времени мира"; case "biome_panel" -> "Панель биома";
+            case "speedometer" -> "Спидометр"; case "totem_pop_particles" -> "Частицы тотема";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
             case "coord_x" -> "Координата X"; case "coord_y" -> "Координата Y"; case "coord_z" -> "Координата Z";
             case "chunk_x" -> "Координата чанка X"; case "chunk_z" -> "Координата чанка Z";
