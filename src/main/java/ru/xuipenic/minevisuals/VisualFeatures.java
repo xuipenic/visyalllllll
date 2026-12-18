@@ -26,6 +26,7 @@ public final class VisualFeatures {
   add("region","Region Coordinates","HUD",c->"REGION  "+Math.floorDiv(c.player.getBlockX(),512)+" / "+Math.floorDiv(c.player.getBlockZ(),512));
   add("last_marker","Last Saved Marker","HUD",c->"МЕТКА  "+(VisualSettings.lastMarker.isBlank()?"НЕ СОХРАНЕНА":VisualSettings.lastMarker));
   add("health","Health","PLAYER",c->String.format(Locale.ROOT,"HEALTH  %.1f / %.1f",c.player.getHealth(),c.player.getMaxHealth()));
+  add("better_near","Better Near","PLAYER",VisualFeatures::nearPlayers);
   add("health_pct","Health Percent","PLAYER",c->String.format(Locale.ROOT,"HEALTH  %.0f%%",100*c.player.getHealth()/Math.max(1,c.player.getMaxHealth())));
   add("missing_health","Missing Health","PLAYER",c->String.format(Locale.ROOT,"MISSING HP  %.1f",c.player.getMaxHealth()-c.player.getHealth()));
   add("absorption","Absorption","PLAYER",c->String.format(Locale.ROOT,"ABSORPTION  %.1f",c.player.getAbsorptionAmount()));
@@ -147,6 +148,19 @@ public final class VisualFeatures {
  public static List<Feature> all(){return ALL;}
  public static String value(Feature f,MinecraftClient c){try{return f.value().apply(c);}catch(Exception e){return f.name()+"  N/A";}}
  private static String yes(boolean b){return b?"YES":"NO";}
+ private static String nearPlayers(MinecraftClient c) {
+  if (c.player == null || c.world == null) return "BETTER NEAR  —";
+  return c.world.getPlayers().stream()
+   .filter(p -> p != c.player)
+   .map(p -> new AbstractMap.SimpleEntry<>(p.getName().getString(), c.player.distanceTo(p)))
+   .filter(e -> e.getValue() <= 64.0)
+   .sorted(Map.Entry.comparingByValue())
+   .limit(3)
+   .map(e -> e.getKey() + "  " + String.format(Locale.ROOT, "%.0fм", e.getValue()))
+   .reduce((a,b) -> a + "  •  " + b)
+   .map(s -> "BETTER NEAR  " + s)
+   .orElse("BETTER NEAR  НЕТ ИГРОКОВ В 64 БЛОКАХ");
+ }
  private static String item(ItemStack s){return s.isEmpty()?"EMPTY":s.getName().getString();}
  private static int count(ItemStack s){return s.isEmpty()?0:s.getCount();}
  private static int damage(ItemStack s){return s.isDamageable()?s.getDamage():0;}
