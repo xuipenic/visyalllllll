@@ -129,20 +129,7 @@ public class MineVisualsClient implements ClientModInitializer {
    ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.timeLabel()),x+10,y+59,0xFF91A49A,false);
    ctx.drawText(c.textRenderer,Text.literal("N — пуск/пауза   J — скрыть"),x+10,y+74,0xFF9BEFC0,false);
   }
-  String lyric=MusicPlayer.karaokeLine();
-  String next=MusicPlayer.karaokeNextLine();
-  if(!lyric.isEmpty() && MusicPlayer.durationSeconds()>0){
-   int boxW=Math.min(sw-24,Math.max(260,c.textRenderer.getWidth(lyric)+36));
-   int x=(sw-boxW)/2,y=sh-76;
-   rounded(ctx,x,y,boxW,54,10,0xD908100C);
-   rounded(ctx,x,y,boxW,2,1,0xFF63E6A5);
-   int textW=c.textRenderer.getWidth(lyric);
-   ctx.drawTextWithShadow(c.textRenderer,Text.literal(lyric),(sw-textW)/2,y+13,0xFFB5FFD1);
-   if(!next.isEmpty()){
-    int nextW=c.textRenderer.getWidth(next);
-    ctx.drawText(c.textRenderer,Text.literal(next),(sw-nextW)/2,y+32,0xFF71877A,false);
-   }
-  }
+
  }
  private static void renderBetterNear(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
   if(c.player==null||c.world==null||!VisualSettings.isEnabled("better_near",false))return;
