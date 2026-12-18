@@ -1,6 +1,10 @@
 package ru.xuipenic.minevisuals;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.literal;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.argument;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
@@ -18,6 +22,25 @@ public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding hudScaleKey;
  @Override public void onInitializeClient(){
   VisualSettings.load();
+  ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+   dispatcher.register(literal("mvwaypoint")
+    .then(argument("x", IntegerArgumentType.integer())
+     .then(argument("z", IntegerArgumentType.integer())
+      .executes(context -> {
+       int x = IntegerArgumentType.getInteger(context, "x");
+       int z = IntegerArgumentType.getInteger(context, "z");
+       VisualSettings.setWaypoint(x, z);
+       MinecraftClient client = MinecraftClient.getInstance();
+       if (client.player != null) client.player.sendMessage(Text.literal("§a[MINE VISUALS] Метка установлена: §fX " + x + " / Z " + z), false);
+       return 1;
+      })))
+    .then(literal("clear").executes(context -> {
+     VisualSettings.clearWaypoint();
+     MinecraftClient client = MinecraftClient.getInstance();
+     if (client.player != null) client.player.sendMessage(Text.literal("§7[MINE VISUALS] Метка удалена."), false);
+     return 1;
+    })));
+  });
   openMenuKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.open_menu",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,"category.minevisuals"));
   addMarkerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.add_marker",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F6,"category.minevisuals"));
   saveProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.save_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F7,"category.minevisuals"));
@@ -37,7 +60,7 @@ public class MineVisualsClient implements ClientModInitializer {
    KillEffects.tick(client);
    VisualOverhaul.tick(client);
   });
-  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);VisualOverhaul.renderHud(client,ctx);});
+  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);renderWaypoint(client,ctx);VisualOverhaul.renderHud(client,ctx);});
  }
  private static boolean defaultEnabled(String id){return switch(id){case "fps","clock","coords","health","armor","hunger","level","facing","biome","weather"->true;default->false;};}
  private static String translateLine(String line) {
@@ -60,6 +83,21 @@ public class MineVisualsClient implements ClientModInitializer {
   };
   for (String[] pair : words) if (line.startsWith(pair[0])) { line = pair[1] + line.substring(pair[0].length()); break; }
   return line.replace("YES","ДА").replace("NO","НЕТ").replace("CLEAR","ЯСНО").replace("THUNDER","ГРОЗА").replace("RAIN","ДОЖДЬ").replace("EMPTY","ПУСТО");
+ }
+ private static void renderWaypoint(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
+  if (c.player == null || c.world == null || !VisualSettings.waypointSet) return;
+  double dx = VisualSettings.waypointX + 0.5 - c.player.getX();
+  double dz = VisualSettings.waypointZ + 0.5 - c.player.getZ();
+  double distance = Math.sqrt(dx * dx + dz * dz);
+  double bearing = Math.toDegrees(Math.atan2(-dx, dz));
+  double relative = net.minecraft.util.math.MathHelper.wrapDegrees((float)(bearing - c.player.getYaw()));
+  String[] arrows = {"↑","↗","→","↘","↓","↙","←","↖"};
+  int index = Math.floorMod((int)Math.round(relative / 45.0), 8);
+  String label = arrows[index] + " МЕТКА  " + VisualSettings.waypointX + " / " + VisualSettings.waypointZ
+      + "   " + Math.round(distance) + " м";
+  int x = (c.getWindow().getScaledWidth() - c.textRenderer.getWidth(label)) / 2;
+  ctx.fill(x - 7, 8, x + c.textRenderer.getWidth(label) + 7, 25, 0xC9080E0B);
+  ctx.drawTextWithShadow(c.textRenderer, Text.literal(label), x, 13, 0xFF8BFFB5);
  }
  private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){
   if(c.player==null||c.world==null)return;
