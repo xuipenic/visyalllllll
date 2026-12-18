@@ -102,14 +102,14 @@ public class VisualsScreen extends Screen {
 
     @Override public void render(DrawContext ctx, int mx, int my, float delta) {
         // Original emerald ClickGUI layout: sidebar, compact header, module cards and status footer.
-        ctx.fill(panelX - 2, panelY - 2, panelX + panelWidth + 2, panelY + panelHeight + 2, 0xFF050A08);
-        ctx.fill(panelX, panelY, panelX + panelWidth, panelY + panelHeight, 0xFF101713);
+        rounded(ctx, panelX - 2, panelY - 2, panelWidth + 4, panelHeight + 4, 12, 0xFF050A08);
+        rounded(ctx, panelX, panelY, panelWidth, panelHeight, 11, 0xFF101713);
         ctx.fill(panelX, panelY, panelX + panelWidth, panelY + 3, GREEN);
-        ctx.fill(panelX, panelY, panelX + sidebarWidth, panelY + panelHeight, 0xFF0B110E);
+        rounded(ctx, panelX + 4, panelY + 4, sidebarWidth + 2, panelHeight - 8, 9, 0xFF0B110E);
         ctx.fill(panelX + sidebarWidth, panelY + 66, panelX + sidebarWidth + 1, panelY + panelHeight - 20, 0xFF26372E);
 
         // Brand block
-        ctx.fill(panelX + 22, panelY + 22, panelX + 52, panelY + 52, 0xFF1C4A34);
+        rounded(ctx, panelX + 22, panelY + 22, 30, 30, 8, 0xFF1C4A34);
         ctx.drawTextWithShadow(textRenderer, "M", panelX + 32, panelY + 31, GREEN);
         ctx.drawTextWithShadow(textRenderer, "MINE VISUALS", panelX + 64, panelY + 25, WHITE);
         ctx.drawText(textRenderer, "EMERALD  •  1.21.1", panelX + 64, panelY + 42, MUTED, false);
@@ -121,9 +121,9 @@ public class VisualsScreen extends Screen {
             boolean selected = selectedTab.equals(TABS[i]);
             boolean hover = mx >= panelX + 12 && mx <= panelX + sidebarWidth - 12 && my >= y && my <= y + 44;
             if (selected) {
-                ctx.fill(panelX + 12, y, panelX + sidebarWidth - 12, y + 44, 0xFF1B3829);
+                rounded(ctx, panelX + 12, y, sidebarWidth - 24, 44, 8, 0xFF1B3829);
                 ctx.fill(panelX + 12, y + 5, panelX + 15, y + 39, GREEN);
-            } else if (hover) ctx.fill(panelX + 12, y, panelX + sidebarWidth - 12, y + 44, 0xFF17221B);
+            } else if (hover) rounded(ctx, panelX + 12, y, sidebarWidth - 24, 44, 8, 0xFF17221B);
             ctx.drawTextWithShadow(textRenderer, TAB_NAMES[i], panelX + 28, y + 9, selected ? GREEN : WHITE);
             ctx.drawText(textRenderer, TAB_HINTS[i], panelX + 28, y + 25, MUTED, false);
         }
@@ -133,7 +133,7 @@ public class VisualsScreen extends Screen {
         ctx.drawTextWithShadow(textRenderer, categoryName(), cx, panelY + 25, WHITE);
         ctx.drawText(textRenderer, "Настрой визуальные модули под себя", cx, panelY + 44, MUTED, false);
         ctx.fill(panelX + sidebarWidth + 28, panelY + 68, panelX + panelWidth - 26, panelY + 69, 0xFF293A30);
-        ctx.fill(panelX + panelWidth - 164, panelY + 24, panelX + panelWidth - 28, panelY + 51, 0xFF1A3024);
+        rounded(ctx, panelX + panelWidth - 164, panelY + 24, 136, 27, 8, 0xFF1A3024);
         ctx.drawTextWithShadow(textRenderer, "●  " + activeCount() + " ВКЛЮЧЕНО", panelX + panelWidth - 153, panelY + 33, GREEN);
 
         List<VisualFeatures.Feature> features = visible();
@@ -148,14 +148,14 @@ public class VisualsScreen extends Screen {
             int col = i % 2, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
             boolean enabled = VisualSettings.isEnabled(feature.id(), defaultEnabled(feature.id()));
             boolean hover = mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight();
-            ctx.fill(x, y, x + cw, y + cardHeight(), hover ? 0xFF24382C : 0xFF1A2921);
+            rounded(ctx, x, y, cw, cardHeight(), 9, hover ? 0xFF24382C : 0xFF1A2921);
             ctx.fill(x, y, x + 3, y + cardHeight(), enabled ? GREEN : 0xFF3A4A40);
             ctx.drawTextWithShadow(textRenderer, russianName(feature), x + 15, y + 15, WHITE);
             ctx.drawText(textRenderer, enabled ? "Модуль активен" : "Модуль выключен", x + 15, y + 36, MUTED, false);
             int tx = x + cw - 53;
-            ctx.fill(tx, y + 20, tx + 40, y + 41, enabled ? 0xFF287C55 : 0xFF3A4940);
+            rounded(ctx, tx, y + 20, 40, 21, 10, enabled ? 0xFF287C55 : 0xFF3A4940);
             int knob = enabled ? tx + 23 : tx + 3;
-            ctx.fill(knob, y + 23, knob + 14, y + 38, 0xFFEAF5EE);
+            rounded(ctx, knob, y + 23, 14, 15, 7, 0xFFEAF5EE);
         }
 
         int footerY = panelY + panelHeight - 48;
@@ -195,5 +195,5 @@ public class VisualsScreen extends Screen {
         return true;
     }
 
-    @Override public boolean shouldPause() { return false; }
+    private static void rounded(DrawContext ctx, int x, int y, int w, int h, int r, int color) {\n        int radius = Math.max(1, Math.min(r, Math.min(w / 2, h / 2)));\n        for (int row = 0; row < h; row++) {\n            int edge = row < radius ? radius - (int)Math.sqrt(radius * radius - (radius - row) * (radius - row))\n                : row >= h - radius ? radius - (int)Math.sqrt(radius * radius - (row - (h - radius - 1)) * (row - (h - radius - 1))) : 0;\n            ctx.fill(x + edge, y + row, x + w - edge, y + row + 1, color);\n        }\n    }\n\n    @Override public boolean shouldPause() { return false; }
 }
