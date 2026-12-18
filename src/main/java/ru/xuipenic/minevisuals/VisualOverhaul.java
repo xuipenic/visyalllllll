@@ -14,6 +14,8 @@ public final class VisualOverhaul {
     private static int previousHurtTime;
     private static int damageFlash;
     private static int pickupFlash;
+    private static boolean wasOnGround = true;
+    private static int lowHealthPulse;
     private static final Map<Integer, Integer> previousCounts = new HashMap<>();
 
     private VisualOverhaul() {}
@@ -26,6 +28,69 @@ public final class VisualOverhaul {
         }
         tick++;
         var player = client.player;
+
+        // Independent cosmetic particle styles.
+        if (tick % 5 == 0) {
+            double angle = tick * 0.17;
+            double radius = 0.72;
+            double px = player.getX() + Math.cos(angle) * radius;
+            double pz = player.getZ() + Math.sin(angle) * radius;
+            double py = player.getY() + 0.45 + Math.sin(angle * 1.7) * 0.25;
+            if (VisualSettings.isEnabled("aura_crystal", false))
+                client.world.addParticle(ParticleTypes.END_ROD, px, py, pz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("aura_soul", false))
+                client.world.addParticle(ParticleTypes.SOUL, px, py, pz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("aura_flame", false))
+                client.world.addParticle(ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, 0, 0.015, 0);
+            if (VisualSettings.isEnabled("aura_hearts", false) && tick % 15 == 0)
+                client.world.addParticle(ParticleTypes.HEART, px, py, pz, 0, 0.02, 0);
+            if (VisualSettings.isEnabled("aura_enchant", false))
+                client.world.addParticle(ParticleTypes.ENCHANT, px, py, pz, 0, 0.08, 0);
+        }
+
+        boolean moving = Math.hypot(player.getVelocity().x, player.getVelocity().z) > 0.045;
+        if (moving && tick % 4 == 0) {
+            double tx = player.getX() - player.getVelocity().x * 1.8;
+            double tz = player.getZ() - player.getVelocity().z * 1.8;
+            if (VisualSettings.isEnabled("trail_crystal", false))
+                client.world.addParticle(ParticleTypes.END_ROD, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("trail_soul", false))
+                client.world.addParticle(ParticleTypes.SOUL, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("trail_flame", false) && player.isSprinting())
+                client.world.addParticle(ParticleTypes.FLAME, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("trail_enchant", false))
+                client.world.addParticle(ParticleTypes.ENCHANT, tx, player.getY() + 0.12, tz, 0, 0.07, 0);
+        }
+
+        if (VisualSettings.isEnabled("jump_effect", false) && wasOnGround && !player.isOnGround() && player.getVelocity().y > 0.05) {
+            for (int i = 0; i < 12; i++) {
+                double a = Math.PI * 2.0 * i / 12.0;
+                client.world.addParticle(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.08, player.getZ(),
+                        Math.cos(a) * 0.12, 0.06, Math.sin(a) * 0.12);
+            }
+        }
+        if (VisualSettings.isEnabled("landing_effect", false) && !wasOnGround && player.isOnGround()) {
+            for (int i = 0; i < 20; i++) {
+                double a = Math.PI * 2.0 * i / 20.0;
+                client.world.addParticle(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.05, player.getZ(),
+                        Math.cos(a) * 0.16, 0.015, Math.sin(a) * 0.16);
+            }
+        }
+        wasOnGround = player.isOnGround();
+
+        if (VisualSettings.isEnabled("water_bubbles", false) && player.isSubmergedInWater() && tick % 3 == 0) {
+            client.world.addParticle(ParticleTypes.BUBBLE, player.getX(), player.getY() + 0.4, player.getZ(),
+                    (Math.random() - 0.5) * 0.04, 0.06, (Math.random() - 0.5) * 0.04);
+        }
+        if (VisualSettings.isEnabled("sprint_sparks", false) && player.isSprinting() && moving && tick % 3 == 0) {
+            client.world.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                    player.getX() - player.getVelocity().x, player.getY() + 0.15,
+                    player.getZ() - player.getVelocity().z, 0, 0.015, 0);
+        }
+
+        if (player.getHealth() <= 6.0F && VisualSettings.isEnabled("low_health_pulse", false))
+            lowHealthPulse = (lowHealthPulse + 1) % 40;
+        else lowHealthPulse = 0;
 
         if (VisualSettings.isEnabled("ambient_aura", false) && tick % 4 == 0) {
             double angle = tick * 0.19;
@@ -100,5 +165,49 @@ public final class VisualOverhaul {
             int y = client.getWindow().getScaledHeight() - 48;
             ctx.drawText(client.textRenderer, "✦", x, y, 0xFFFFD76A, true);
         }
+
+        int sw = client.getWindow().getScaledWidth();
+        int sh = client.getWindow().getScaledHeight();
+        if (lowHealthPulse > 0 && VisualSettings.isEnabled("low_health_pulse", false)) {
+            int alpha = 16 + (int)(Math.sin(lowHealthPulse * Math.PI / 20.0) * 22);
+            int color = (alpha << 24) | 0x00D92F3F;
+            ctx.fill(0, 0, sw, 5, color);
+            ctx.fill(0, sh - 5, sw, sh, color);
+            ctx.fill(0, 0, 5, sh, color);
+            ctx.fill(sw - 5, 0, sw, sh, color);
+        }
+        if (VisualSettings.isEnabled("custom_crosshair", false) && client.options.getPerspective().isFirstPerson()) {
+            int cx = sw / 2, cy = sh / 2;
+            ctx.fill(cx - 7, cy, cx - 3, cy + 1, 0xFF63E6A5);
+            ctx.fill(cx + 4, cy, cx + 8, cy + 1, 0xFF63E6A5);
+            ctx.fill(cx, cy - 7, cx + 1, cy - 3, 0xFF63E6A5);
+            ctx.fill(cx, cy + 4, cx + 1, cy + 8, 0xFF63E6A5);
+            ctx.drawBorder(cx - 1, cy - 1, 3, 3, 0xFFDAFFE9);
+        }
+        if (VisualSettings.isEnabled("center_dot", false) && client.options.getPerspective().isFirstPerson()) {
+            int cx = sw / 2, cy = sh / 2;
+            ctx.fill(cx - 1, cy - 1, cx + 2, cy + 2, 0xFFFFFFFF);
+        }
+        if (VisualSettings.isEnabled("world_time_panel", false)) {
+            long t = Math.floorMod(client.world.getTimeOfDay(), 24000L);
+            String time = String.format(java.util.Locale.ROOT, "%02d:%02d", (t / 1000 + 6) % 24, (t % 1000) * 60 / 1000);
+            drawPanel(ctx, client, "МИР  " + time, 8, sh - 30);
+        }
+        if (VisualSettings.isEnabled("biome_panel", false)) {
+            String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
+                    .map(k -> k.getValue().getPath().replace('_', ' ')).orElse("unknown");
+            drawPanel(ctx, client, "БИОМ  " + biome, 8, sh - 48);
+        }
+        if (VisualSettings.isEnabled("speedometer", false)) {
+            double speed = Math.hypot(client.player.getVelocity().x, client.player.getVelocity().z) * 20.0;
+            drawPanel(ctx, client, String.format(java.util.Locale.ROOT, "СКОРОСТЬ  %.2f м/с", speed), sw - 150, 8);
+        }
+    }
+
+    private static void drawPanel(DrawContext ctx, MinecraftClient client, String text, int x, int y) {
+        int width = client.textRenderer.getWidth(text);
+        ctx.fill(x - 5, y - 3, x + width + 5, y + 12, 0xB8101713);
+        ctx.fill(x - 5, y - 3, x - 3, y + 12, 0xFF63E6A5);
+        ctx.drawTextWithShadow(client.textRenderer, text, x, y, 0xFFEAF7EF);
     }
 }
