@@ -74,6 +74,18 @@ public class VisualsScreen extends Screen {
             case "custom_crosshair" -> "Изумрудный прицел"; case "center_dot" -> "Точка прицела";
             case "world_time_panel" -> "Панель времени мира"; case "biome_panel" -> "Панель биома";
             case "speedometer" -> "Спидометр"; case "totem_pop_particles" -> "Частицы тотема";
+            case "ping_panel" -> "Пинг на экране";
+            case "direction_compass" -> "Компас направлений";
+            case "coords_panel" -> "Панель координат";
+            case "health_text_panel" -> "Здоровье на экране";
+            case "hunger_text_panel" -> "Голод на экране";
+            case "xp_text_panel" -> "Опыт на экране";
+            case "armor_text_panel" -> "Броня на экране";
+            case "main_hand_panel" -> "Предмет в руке";
+            case "offhand_panel" -> "Предмет во второй руке";
+            case "fps_panel" -> "FPS на экране";
+            case "day_phase_panel" -> "Фаза дня на экране";
+            case "light_level_panel" -> "Освещённость на экране";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
             case "coord_x" -> "Координата X"; case "coord_y" -> "Координата Y"; case "coord_z" -> "Координата Z";
             case "chunk_x" -> "Координата чанка X"; case "chunk_z" -> "Координата чанка Z";
