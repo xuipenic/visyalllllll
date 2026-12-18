@@ -448,8 +448,6 @@ public final class VisualOverhaul {
         if (VisualSettings.isEnabled("light_level_panel", false)) {
             drawPanel(ctx, client, "СВЕТ  " + client.world.getLightLevel(client.player.getBlockPos()) + " / 15", 8, leftY);
         }
-    }
-
         int batchY = 8;
         for (var feature : VisualFeatures.all()) {
             if (!feature.id().startsWith("batch40_") || !VisualSettings.isEnabled(feature.id(), false)) continue;
@@ -458,6 +456,7 @@ public final class VisualOverhaul {
             batchY += 18;
             if (batchY > sh - 20) break;
         }
+    }
 
     private static void drawPanel(DrawContext ctx, MinecraftClient client, String text, int x, int y) {
         int width = client.textRenderer.getWidth(text);
