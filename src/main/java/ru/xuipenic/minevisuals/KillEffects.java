@@ -76,6 +76,27 @@ public final class KillEffects {
                         Math.cos(angle) * 0.16, 0.10 + (i % 4) * 0.05, Math.sin(angle) * 0.16);
             }
         }
+        if (VisualSettings.isEnabled("kill_black_hole", false)) {
+            // A compact cosmetic singularity: particles spiral inward around the defeated entity.
+            for (int i = 0; i < 72; i++) {
+                double angle = Math.PI * 2.0 * i / 72.0;
+                double radius = 0.65 + (i % 6) * 0.11;
+                double px = x + Math.cos(angle) * radius;
+                double pz = z + Math.sin(angle) * radius;
+                double inward = 0.035 + (i % 4) * 0.008;
+                double swirl = 0.045;
+                world.addParticle(ParticleTypes.PORTAL, px, y + Math.sin(angle * 3.0) * 0.18, pz,
+                        -Math.cos(angle) * inward - Math.sin(angle) * swirl,
+                        0.025 + (i % 5) * 0.012,
+                        -Math.sin(angle) * inward + Math.cos(angle) * swirl);
+            }
+            for (int i = 0; i < 18; i++) {
+                double angle = Math.PI * 2.0 * i / 18.0;
+                world.addParticle(ParticleTypes.LARGE_SMOKE,
+                        x + Math.cos(angle) * 0.35, y, z + Math.sin(angle) * 0.35,
+                        -Math.cos(angle) * 0.035, 0.025, -Math.sin(angle) * 0.035);
+            }
+        }
         if (VisualSettings.isEnabled("kill_fire", false)) {
             for (int i = 0; i < 28; i++) {
                 double angle = Math.PI * 2.0 * i / 28.0;
