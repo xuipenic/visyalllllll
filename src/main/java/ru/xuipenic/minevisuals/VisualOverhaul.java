@@ -15,6 +15,8 @@ public final class VisualOverhaul {
     private static int damageFlash;
     private static int pickupFlash;
     private static boolean wasOnGround = true;
+    private static boolean wasTouchingWater;
+    private static boolean wasFallFlying;
     private static int lowHealthPulse;
     private static final Map<Integer, Integer> previousCounts = new HashMap<>();
 
@@ -76,6 +78,70 @@ public final class VisualOverhaul {
                         Math.cos(a) * 0.16, 0.015, Math.sin(a) * 0.16);
             }
         }
+
+        boolean touchingWater = player.isTouchingWater();
+        if (VisualSettings.isEnabled("water_entry_splash", false) && touchingWater && !wasTouchingWater) {
+            for (int i = 0; i < 14; i++) {
+                double a = Math.PI * 2.0 * i / 14.0;
+                client.world.addParticle(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.12, player.getZ(),
+                        Math.cos(a) * 0.12, 0.04, Math.sin(a) * 0.12);
+            }
+        }
+        if (VisualSettings.isEnabled("water_exit_splash", false) && !touchingWater && wasTouchingWater) {
+            for (int i = 0; i < 10; i++) {
+                double a = Math.PI * 2.0 * i / 10.0;
+                client.world.addParticle(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.05, player.getZ(),
+                        Math.cos(a) * 0.08, 0.035, Math.sin(a) * 0.08);
+            }
+        }
+        wasTouchingWater = touchingWater;
+
+        if (VisualSettings.isEnabled("elytra_trail", false) && player.isFallFlying() && tick % 2 == 0) {
+            client.world.addParticle(ParticleTypes.FIREWORK,
+                    player.getX() - player.getVelocity().x * 1.5,
+                    player.getY() - player.getVelocity().y * 0.4,
+                    player.getZ() - player.getVelocity().z * 1.5,
+                    0, 0.015, 0);
+        }
+        if (VisualSettings.isEnabled("night_fireflies", false)
+                && client.world.getTimeOfDay() % 24000L > 13000L
+                && client.world.getTimeOfDay() % 24000L < 23000L && tick % 12 == 0) {
+            double a = Math.random() * Math.PI * 2.0;
+            double r = 2.0 + Math.random() * 2.0;
+            client.world.addParticle(ParticleTypes.GLOW,
+                    player.getX() + Math.cos(a) * r,
+                    player.getY() + 0.5 + Math.random() * 1.2,
+                    player.getZ() + Math.sin(a) * r, 0, 0.008, 0);
+        }
+        if (VisualSettings.isEnabled("potion_aura", false)
+                && !player.getStatusEffects().isEmpty() && tick % 7 == 0) {
+            double a = tick * 0.31;
+            client.world.addParticle(ParticleTypes.WITCH,
+                    player.getX() + Math.cos(a) * 0.7, player.getY() + 0.65,
+                    player.getZ() + Math.sin(a) * 0.7, 0, 0.025, 0);
+        }
+        if (VisualSettings.isEnabled("rain_mist", false) && client.world.isRaining()
+                && tick % 8 == 0 && client.world.isSkyVisible(player.getBlockPos().up())) {
+            double a = Math.random() * Math.PI * 2.0;
+            double r = 1.0 + Math.random() * 1.5;
+            client.world.addParticle(ParticleTypes.FALLING_WATER,
+                    player.getX() + Math.cos(a) * r, player.getY() + 2.0,
+                    player.getZ() + Math.sin(a) * r, 0, -0.08, 0);
+        }
+        if (VisualSettings.isEnabled("lava_sparks", false) && player.isInLava() && tick % 5 == 0) {
+            client.world.addParticle(ParticleTypes.DRIPPING_LAVA,
+                    player.getX() + (Math.random() - 0.5) * 0.8,
+                    player.getY() + 0.6,
+                    player.getZ() + (Math.random() - 0.5) * 0.8, 0, 0, 0);
+        }
+        if (VisualSettings.isEnabled("walking_sparkles", false) && moving
+                && player.isOnGround() && tick % 9 == 0) {
+            client.world.addParticle(ParticleTypes.HAPPY_VILLAGER,
+                    player.getX() + (Math.random() - 0.5) * 0.5,
+                    player.getY() + 0.08,
+                    player.getZ() + (Math.random() - 0.5) * 0.5, 0, 0.015, 0);
+        }
+
         wasOnGround = player.isOnGround();
 
         if (VisualSettings.isEnabled("water_bubbles", false) && player.isSubmergedInWater() && tick % 3 == 0) {
@@ -114,7 +180,7 @@ public final class VisualOverhaul {
                 && VisualSettings.isEnabled("damage_flash", false)) {
             damageFlash = 7;
         }
-        previousHurtTime = player.hurtTime;
+        if (player.hurtTime > previousHurtTime && player.hurtTime > 0 && VisualSettings.isEnabled("damage_stars", false)) {\n            for (int i = 0; i < 8; i++) {\n                double a = Math.PI * 2.0 * i / 8.0;\n                client.world.addParticle(ParticleTypes.CRIT, player.getX(), player.getY() + 0.9, player.getZ(), Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.12);\n            }\n        }\n        previousHurtTime = player.hurtTime;
         if (damageFlash > 0) damageFlash--;
 
         if (VisualSettings.isEnabled("pickup_sparkles", false)) {
@@ -201,6 +267,23 @@ public final class VisualOverhaul {
         if (VisualSettings.isEnabled("speedometer", false)) {
             double speed = Math.hypot(client.player.getVelocity().x, client.player.getVelocity().z) * 20.0;
             drawPanel(ctx, client, String.format(java.util.Locale.ROOT, "СКОРОСТЬ  %.2f м/с", speed), sw - 150, 8);
+        }
+
+
+        if (VisualSettings.isEnabled("world_info_panel", false)) {
+            String dimension = client.world.getRegistryKey().getValue().getPath();
+            String biome = client.world.getBiome(client.player.getBlockPos()).getKey()
+                    .map(k -> k.getValue().getPath().replace('_', ' ')).orElse("unknown");
+            drawPanel(ctx, client, dimension.toUpperCase(java.util.Locale.ROOT) + "  •  " + biome, 8, sh - 66);
+        }
+        if (VisualSettings.isEnabled("position_panel", false)) {
+            drawPanel(ctx, client, String.format(java.util.Locale.ROOT, "ПОЗИЦИЯ  %.1f / %.1f / %.1f",
+                    client.player.getX(), client.player.getY(), client.player.getZ()), sw - 190, sh - 30);
+        }
+        if (VisualSettings.isEnabled("inventory_summary_panel", false)) {
+            int used = 0;
+            for (int i = 0; i < 36; i++) if (!client.player.getInventory().getStack(i).isEmpty()) used++;
+            drawPanel(ctx, client, "ИНВЕНТАРЬ  " + used + "/36  •  СВОБОДНО " + (36 - used), sw - 190, sh - 48);
         }
 
         int leftY = 8;
