@@ -200,6 +200,26 @@ public final class VisualFeatures {
   add("session_timer_panel","Таймер сессии","VISUALS",c->"Время с начала текущей сессии");
   add("movement_state_panel","Состояние движения","VISUALS",c->"Текущий режим движения персонажа");
 
+  add("world_age_panel","Возраст мира","VISUALS",c->"ВОЗРАСТ МИРА  "+(c.world.getTimeOfDay()/24000L+1));
+  add("day_clock_panel","Часы мира","VISUALS",c->"ЧАСЫ МИРА  "+time(c.world.getTimeOfDay()));
+  add("weather_status_panel","Погода мира","VISUALS",c->"ПОГОДА  "+(c.world.isThundering()?"ГРОЗА":c.world.isRaining()?"ДОЖДЬ":"ЯСНО"));
+  add("dimension_panel","Измерение на экране","VISUALS",c->"ИЗМЕРЕНИЕ  "+c.world.getRegistryKey().getValue().getPath());
+  add("chunk_panel","Текущий чанк","VISUALS",c->"ЧАНК  "+(c.player.getBlockX()>>4)+" / "+(c.player.getBlockZ()>>4));
+  add("facing_panel","Сторона света","VISUALS",c->"СТОРОНА  "+c.player.getHorizontalFacing().asString().toUpperCase(Locale.ROOT));
+  add("yaw_pitch_panel","Углы камеры","VISUALS",c->String.format(Locale.ROOT,"КАМЕРА  %.1f / %.1f",c.player.getYaw(),c.player.getPitch()));
+  add("health_percent_panel","Здоровье в процентах","VISUALS",c->"ЗДОРОВЬЕ  "+Math.round(100*c.player.getHealth()/Math.max(1,c.player.getMaxHealth()))+"%");
+  add("absorption_panel","Дополнительные сердца","VISUALS",c->String.format(Locale.ROOT,"ПОГЛОЩЕНИЕ  %.1f",c.player.getAbsorptionAmount()));
+  add("air_supply_panel","Запас воздуха","VISUALS",c->"ВОЗДУХ  "+c.player.getAir()+" / "+c.player.getMaxAir());
+  add("food_percent_panel","Голод в процентах","VISUALS",c->"ГОЛОД  "+(c.player.getHungerManager().getFoodLevel()*5)+"%");
+  add("saturation_panel","Насыщение голода","VISUALS",c->String.format(Locale.ROOT,"НАСЫЩЕНИЕ  %.1f",c.player.getHungerManager().getSaturationLevel()));
+  add("armor_durability_panel","Прочность брони","VISUALS",c->"ПРОЧНОСТЬ БРОНИ  "+armorRemaining(c));
+  add("offhand_durability_panel","Прочность второй руки","VISUALS",c->"ВТОРАЯ РУКА  "+durability(c.player.getOffHandStack()));
+  add("selected_slot_panel","Выбранная ячейка","VISUALS",c->"СЛОТ  "+(c.player.getInventory().selectedSlot+1)+" / 9");
+  add("hotbar_items_panel","Предметы хотбара","VISUALS",c->"ПРЕДМЕТОВ ХОТБАРА  "+hotbarItems(c));
+  add("effects_count_panel","Количество эффектов","VISUALS",c->"ЭФФЕКТЫ  "+c.player.getStatusEffects().size());
+  add("fire_status_panel","Статус огня","VISUALS",c->"ГОРЕНИЕ  "+yes(c.player.isOnFire()));
+  add("water_status_panel","Статус воды","VISUALS",c->"В ВОДЕ  "+yes(c.player.isTouchingWater()));
+  add("target_position_panel","Позиция блока под ногами","VISUALS",c->"ПОД НОГАМИ  "+c.player.getBlockPos().down().toShortString());
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
 
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
@@ -233,5 +253,7 @@ public final class VisualFeatures {
  private static int totalItems(MinecraftClient c){int n=0;for(int i=0;i<36;i++)n+=c.player.getInventory().getStack(i).getCount();return n;}
  private static int occupied(MinecraftClient c){int n=0;for(int i=0;i<36;i++)if(!c.player.getInventory().getStack(i).isEmpty())n++;return n;}
  private static int uniqueTypes(MinecraftClient c){Set<String>s=new HashSet<>();for(int i=0;i<36;i++){ItemStack st=c.player.getInventory().getStack(i);if(!st.isEmpty())s.add(st.getItem().toString());}return s.size();}
+ private static int armorRemaining(MinecraftClient c){int n=0;for(ItemStack s:c.player.getArmorItems())if(s.isDamageable())n+=s.getMaxDamage()-s.getDamage();return n;}
+ private static int hotbarItems(MinecraftClient c){int n=0;for(int i=0;i<9;i++)n+=c.player.getInventory().getStack(i).getCount();return n;}
  private static int fullStacks(MinecraftClient c){int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()==s.getMaxCount())n++;}return n;}
 }
