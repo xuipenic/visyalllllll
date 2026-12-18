@@ -158,17 +158,28 @@ public class MineVisualsClient implements ClientModInitializer {
   if(c.player==null||c.world==null||!VisualSettings.isEnabled("better_near",false))return;
   var nearby=c.world.getPlayers().stream().filter(p->p!=c.player)
    .map(p->new java.util.AbstractMap.SimpleEntry<>(p,c.player.distanceTo(p)))
-   .filter(e->e.getValue()<=64.0f).sorted(java.util.Map.Entry.comparingByValue()).limit(3).toList();
+   .filter(e->e.getValue()<=64.0f).sorted(java.util.Map.Entry.comparingByValue()).limit(5).toList();
   if(nearby.isEmpty())return;
   int sw=c.getWindow().getScaledWidth(), sh=c.getWindow().getScaledHeight();
-  int w=190, h=32+nearby.size()*18, x=(sw-w)/2, y=(sh-h)/2+38;
-  rounded(ctx,x,y,w,h,10,0xD90A120E);
-  rounded(ctx,x,y,w,3,2,0xFF63E6A5);
-  ctx.drawTextWithShadow(c.textRenderer,Text.literal("BETTER NEAR"),x+12,y+9,0xFF8BFFB5);
+  int w=Math.min(340,sw-24), rowH=27, h=58+nearby.size()*rowH;
+  int x=(sw-w)/2, y=(sh-h)/2;
+  rounded(ctx,x,y,w,h,13,0xEA080F0C);
+  rounded(ctx,x,y,w,4,2,0xFF63E6A5);
+  ctx.drawTextWithShadow(c.textRenderer,Text.literal("BETTER NEAR"),x+18,y+13,0xFF8BFFB5);
+  String subtitle="ИГРОКИ В РАДИУСЕ 64 БЛОКОВ  •  "+nearby.size();
+  ctx.drawText(c.textRenderer,Text.literal(subtitle),x+18,y+31,0xFF91A49A,false);
+  ctx.fill(x+14,y+49,x+w-14,y+50,0xFF293A30);
   for(int i=0;i<nearby.size();i++){
    var entry=nearby.get(i);
-   String row=entry.getKey().getName().getString()+"  •  "+String.format(java.util.Locale.ROOT,"%.0f блоков",entry.getValue());
-   ctx.drawText(c.textRenderer,Text.literal(row),x+12,y+27+i*18,0xFFF0F5F2,false);
+   int rowY=y+58+i*rowH;
+   String name=entry.getKey().getName().getString();
+   String distance=String.format(java.util.Locale.ROOT,"%.1f блоков",entry.getValue());
+   int maxNameWidth=Math.max(30,w-150);
+   while(!name.isEmpty()&&c.textRenderer.getWidth(name)>maxNameWidth)name=name.substring(0,name.length()-1);
+   if(!name.equals(entry.getKey().getName().getString())&&name.length()>1)name=name.substring(0,name.length()-1)+"…";
+   ctx.drawTextWithShadow(c.textRenderer,Text.literal((i+1)+". "+name),x+18,rowY,0xFFF0F5F2);
+   ctx.drawText(c.textRenderer,Text.literal(distance),x+w-18-c.textRenderer.getWidth(distance),rowY,0xFF8BFFB5,false);
+   if(i<nearby.size()-1)ctx.fill(x+18,rowY+18,x+w-18,rowY+19,0x553A5144);
   }
  }
  private static void rounded(net.minecraft.client.gui.DrawContext ctx,int x,int y,int w,int h,int r,int color){
