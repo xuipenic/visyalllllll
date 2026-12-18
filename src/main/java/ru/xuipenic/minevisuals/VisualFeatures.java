@@ -220,6 +220,16 @@ public final class VisualFeatures {
   add("fire_status_panel","Статус огня","VISUALS",c->"ГОРЕНИЕ  "+yes(c.player.isOnFire()));
   add("water_status_panel","Статус воды","VISUALS",c->"В ВОДЕ  "+yes(c.player.isTouchingWater()));
   add("target_position_panel","Позиция блока под ногами","VISUALS",c->"ПОД НОГАМИ  "+c.player.getBlockPos().down().toShortString());
+  add("biome_name_panel","Название биома","VISUALS",c->"БИОМ  "+c.world.getBiome(c.player.getBlockPos()).getKey().map(k->k.getValue().getPath()).orElse("unknown"));
+  add("block_underfoot_panel","Блок под ногами","VISUALS",c->"БЛОК  "+c.world.getBlockState(c.player.getBlockPos().down()).getBlock().getName().getString());
+  add("horizontal_speed_panel","Скорость по горизонтали","VISUALS",c->String.format(Locale.ROOT,"СКОРОСТЬ  %.2f",Math.hypot(c.player.getVelocity().x,c.player.getVelocity().z)*20));
+  add("vertical_speed_panel","Скорость по вертикали","VISUALS",c->String.format(Locale.ROOT,"ВЕРТИКАЛЬНО  %.2f",c.player.getVelocity().y*20));
+  add("movement_state_panel","Состояние движения","VISUALS",c->"ДВИЖЕНИЕ  "+(c.player.isFallFlying()?"ЭЛИТРЫ":c.player.isSwimming()?"ПЛАВАНИЕ":c.player.isSprinting()?"БЕГ":c.player.isSneaking()?"КРАДУСЬ":c.player.isOnGround()?"СТОЮ":"В ПОЛЁТЕ"));
+  add("sprint_state_panel","Статус бега","VISUALS",c->"БЕГ  "+yes(c.player.isSprinting()));
+  add("sneak_state_panel","Статус приседания","VISUALS",c->"ПРИСЕДАНИЕ  "+yes(c.player.isSneaking()));
+  add("swimming_state_panel","Статус плавания","VISUALS",c->"ПЛАВАНИЕ  "+yes(c.player.isSwimming()));
+  add("flying_state_panel","Статус полёта","VISUALS",c->"ЭЛИТРЫ  "+yes(c.player.isFallFlying()));
+  add("session_timer_panel","Таймер сессии","VISUALS",c->"СЕССИЯ  "+sessionTime());
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
 
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
