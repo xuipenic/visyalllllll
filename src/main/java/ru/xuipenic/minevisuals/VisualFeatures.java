@@ -1,6 +1,7 @@
 package ru.xuipenic.minevisuals;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
+import net.minecraft.component.DataComponentTypes;
 import java.util.*;
 import java.util.function.Function;
 
@@ -136,7 +137,7 @@ public final class VisualFeatures {
   add("inventory_damaged_items","Повреждённые предметы","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(s.isDamageable()&&s.getDamage()>0)n++;}return "ПОВРЕЖДЁННЫХ ПРЕДМЕТОВ  "+n;});
   add("inventory_enchanted_items","Зачарованные предметы","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).hasEnchantments())n++;return "ЗАЧАРОВАННЫХ ПРЕДМЕТОВ  "+n;});
   add("inventory_durable_items","Предметы с прочностью","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).isDamageable())n++;return "ПРЕДМЕТОВ С ПРОЧНОСТЬЮ  "+n;});
-  add("inventory_food_stacks","Стаки еды в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).isFood())n++;return "СТАКОВ ЕДЫ  "+n;});
+  add("inventory_food_stacks","Стаки еды в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).get(DataComponentTypes.FOOD)!=null)n++;return "СТАКОВ ЕДЫ  "+n;});
   add("inventory_armor_items","Предметы брони в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getItem() instanceof net.minecraft.item.ArmorItem)n++;}return "ПРЕДМЕТОВ БРОНИ  "+n;});
   add("inventory_max_stack","Самый большой стак","ITEMS",c->{int n=0;for(int i=0;i<36;i++)n=Math.max(n,c.player.getInventory().getStack(i).getCount());return "МАКСИМАЛЬНЫЙ СТАК  "+n;});
   add("inventory_small_stacks","Неполные стаки в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()<s.getMaxCount())n++;}return "НЕПОЛНЫХ СТАКОВ  "+n;});
