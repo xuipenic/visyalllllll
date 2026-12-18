@@ -85,8 +85,8 @@ public class MineVisualsClient implements ClientModInitializer {
    while(toggleMusicPlayerKey.wasPressed()){musicPlayerVisible=!musicPlayerVisible;}
    while(toggleMusicKey.wasPressed()){MusicPlayer.toggle();}
    while(sprintLockKey.wasPressed()){sprintLocked=!sprintLocked;if(client.player!=null)client.player.sendMessage(Text.literal(sprintLocked?"§a[MINE VISUALS] Фиксация бега включена":"§7[MINE VISUALS] Фиксация бега выключена"),true);}
-   if(zoomKey.isPressed() && !zoomActive){zoomActive=true;client.options.getFov().setValue(30);}
-   else if(!zoomKey.isPressed() && zoomActive){zoomActive=false;client.options.getFov().setValue(originalFov);}
+   if(VisualSettings.isEnabled("zoom_hold",false) && zoomKey.isPressed() && !zoomActive){zoomActive=true;client.options.getFov().setValue(30);}
+   else if((!VisualSettings.isEnabled("zoom_hold",false) || !zoomKey.isPressed()) && zoomActive){zoomActive=false;client.options.getFov().setValue(originalFov);}
    if(client.player!=null){
     boolean forward=client.options.forwardKey.isPressed() && !client.player.isSneaking() && !client.player.isUsingItem();
     if((VisualSettings.isEnabled("auto_sprint",false) || sprintLocked) && forward && !client.player.horizontalCollision && client.player.isOnGround())client.player.setSprinting(true);
