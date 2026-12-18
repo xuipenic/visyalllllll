@@ -9,9 +9,9 @@ public class VisualsScreen extends Screen {
     private static final int GREEN = 0xFF63E6A5;
     private static final int WHITE = 0xFFF0F5F2;
     private static final int MUTED = 0xFF91A49A;
-    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL", "VISUALS", "EFFECTS"};
-    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств", "Интерфейс", "Эффекты"};
-    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах", "Изменение HUD", "Частицы и анимации"};
+    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL", "VISUALS", "EFFECTS", "MUSIC"};
+    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств", "Интерфейс", "Эффекты", "Музыка"};
+    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах", "Изменение HUD", "Частицы и анимации", "Плеер и управление"};
 
     private String selectedTab = "HUD";
     private int panelX, panelY, panelWidth, panelHeight, scroll;
@@ -63,6 +63,7 @@ public class VisualsScreen extends Screen {
             case "kill_emerald" -> "Emerald Burst"; case "kill_lightning" -> "Lightning Kill";
             case "kill_soul" -> "Soul Explosion"; case "kill_star" -> "Star Kill"; case "kill_fire" -> "Fire Ring"; case "kill_black_hole" -> "Чёрная дыра";
             case "better_near" -> "Better Near — игроки рядом";
+            case "music_toggle" -> "Музыка: вкл / пауза";
             case "fps" -> "Счётчик FPS"; case "clock" -> "Часы"; case "coords" -> "Координаты";
             case "coord_x" -> "Координата X"; case "coord_y" -> "Координата Y"; case "coord_z" -> "Координата Z";
             case "chunk_x" -> "Координата чанка X"; case "chunk_z" -> "Координата чанка Z";
@@ -146,12 +147,12 @@ public class VisualsScreen extends Screen {
             if (row < scroll || row >= scroll + rows) continue;
             var feature = features.get(i);
             int col = i % 2, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
-            boolean enabled = VisualSettings.isEnabled(feature.id(), defaultEnabled(feature.id()));
+            boolean enabled = feature.id().equals("music_toggle") ? MusicPlayer.isPlaying() : VisualSettings.isEnabled(feature.id(), defaultEnabled(feature.id()));
             boolean hover = mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight();
             rounded(ctx, x, y, cw, cardHeight(), 9, hover ? 0xFF24382C : 0xFF1A2921);
             ctx.fill(x, y, x + 3, y + cardHeight(), enabled ? GREEN : 0xFF3A4A40);
             ctx.drawTextWithShadow(textRenderer, russianName(feature), x + 15, y + 15, WHITE);
-            ctx.drawText(textRenderer, enabled ? "Модуль активен" : "Модуль выключен", x + 15, y + 36, MUTED, false);
+            ctx.drawText(textRenderer, feature.id().equals("music_toggle") ? (enabled ? "Сейчас играет — нажми для паузы" : "Пауза — нажми для воспроизведения") : (enabled ? "Модуль активен" : "Модуль выключен"), x + 15, y + 36, MUTED, false);
             int tx = x + cw - 53;
             rounded(ctx, tx, y + 20, 40, 21, 10, enabled ? 0xFF287C55 : 0xFF3A4940);
             int knob = enabled ? tx + 23 : tx + 3;
@@ -160,7 +161,7 @@ public class VisualsScreen extends Screen {
 
         int footerY = panelY + panelHeight - 48;
         ctx.fill(panelX + sidebarWidth + 28, footerY, panelX + panelWidth - 26, footerY + 1, 0xFF293A30);
-        ctx.drawTextWithShadow(textRenderer, "MINE VISUALS  •  100 МОДУЛЕЙ", panelX + sidebarWidth + 28, footerY + 17, GREEN);
+        ctx.drawTextWithShadow(textRenderer, "MINE VISUALS  •  VISUAL CLIENT", panelX + sidebarWidth + 28, footerY + 17, GREEN);
         ctx.drawText(textRenderer, "Колёсико мыши — прокрутка     Right Shift — закрыть", panelX + panelWidth - 360, footerY + 17, MUTED, false);
         super.render(ctx, mx, my, delta);
     }
@@ -181,7 +182,8 @@ public class VisualsScreen extends Screen {
                 int col = i % 2, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
                 if (mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight()) {
                     var f = features.get(i);
-                    VisualSettings.setEnabled(f.id(), !VisualSettings.isEnabled(f.id(), defaultEnabled(f.id())));
+                    if (f.id().equals("music_toggle")) MusicPlayer.toggle();
+                    else VisualSettings.setEnabled(f.id(), !VisualSettings.isEnabled(f.id(), defaultEnabled(f.id())));
                     return true;
                 }
             }
