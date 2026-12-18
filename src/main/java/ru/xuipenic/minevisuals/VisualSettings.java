@@ -22,6 +22,9 @@ public final class VisualSettings {
     public static boolean shadow = true;
     public static boolean emeraldAccent = true;
     public static String lastMarker = "";
+    public static int waypointX;
+    public static int waypointZ;
+    public static boolean waypointSet = false;
     public static int hudX = 8;
     public static int hudY = 8;
     public static float hudScale = 1.0f;
@@ -30,6 +33,20 @@ public final class VisualSettings {
     private VisualSettings() {}
     public static boolean isEnabled(String id, boolean fallback) { return enabled.getOrDefault(id, fallback); }
     public static void setEnabled(String id, boolean value) { enabled.put(id, value); save(); }
+
+    public static void setWaypoint(int x, int z) {
+        waypointX = x;
+        waypointZ = z;
+        waypointSet = true;
+        lastMarker = x + " / " + z;
+        save();
+    }
+
+    public static void clearWaypoint() {
+        waypointSet = false;
+        lastMarker = "";
+        save();
+    }
 
     public static void saveMarker(int x, int y, int z) {
         lastMarker = x + " / " + y + " / " + z;
@@ -76,6 +93,9 @@ public final class VisualSettings {
             shadow = read(json, "shadow", true);
             emeraldAccent = read(json, "emeraldAccent", true);
             if (json.has("lastMarker") && json.get("lastMarker").isJsonPrimitive()) lastMarker = json.get("lastMarker").getAsString();
+            waypointX = json.has("waypointX") ? json.get("waypointX").getAsInt() : 0;
+            waypointZ = json.has("waypointZ") ? json.get("waypointZ").getAsInt() : 0;
+            waypointSet = read(json, "waypointSet", false);
             hudX = json.has("hudX") ? json.get("hudX").getAsInt() : 8;
             hudY = json.has("hudY") ? json.get("hudY").getAsInt() : 8;
             hudScale = json.has("hudScale") ? Math.max(0.6f, Math.min(1.8f, json.get("hudScale").getAsFloat())) : 1.0f;
@@ -97,6 +117,9 @@ public final class VisualSettings {
         json.addProperty("shadow", shadow);
         json.addProperty("emeraldAccent", emeraldAccent);
         json.addProperty("lastMarker", lastMarker);
+        json.addProperty("waypointX", waypointX);
+        json.addProperty("waypointZ", waypointZ);
+        json.addProperty("waypointSet", waypointSet);
         json.addProperty("hudX", hudX);
         json.addProperty("hudY", hudY);
         json.addProperty("hudScale", hudScale);
