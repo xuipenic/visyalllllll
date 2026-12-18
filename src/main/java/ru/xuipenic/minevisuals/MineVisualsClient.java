@@ -26,7 +26,6 @@ public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding toggleMusicKey;
  private static KeyBinding zoomKey;
  private static KeyBinding sprintLockKey;
- private static boolean sprintLocked=false;
  private static boolean zoomActive=false;
  private static int originalFov=70;
  private static boolean originalBobView=true;
@@ -84,12 +83,12 @@ public class MineVisualsClient implements ClientModInitializer {
    while(toggleBetterNearKey.wasPressed()){boolean enabled=!VisualSettings.isEnabled("better_near",false);VisualSettings.setEnabled("better_near",enabled);if(client.player!=null)client.player.sendMessage(Text.literal(enabled?"§a[MINE VISUALS] Better Near включён":"§7[MINE VISUALS] Better Near выключен"),false);}
    while(toggleMusicPlayerKey.wasPressed()){musicPlayerVisible=!musicPlayerVisible;}
    while(toggleMusicKey.wasPressed()){MusicPlayer.toggle();}
-   while(sprintLockKey.wasPressed()){sprintLocked=!sprintLocked;if(client.player!=null)client.player.sendMessage(Text.literal(sprintLocked?"§a[MINE VISUALS] Фиксация бега включена":"§7[MINE VISUALS] Фиксация бега выключена"),true);}
+   while(sprintLockKey.wasPressed()){boolean enabled=!VisualSettings.isEnabled("sprint_lock",false);VisualSettings.setEnabled("sprint_lock",enabled);if(client.player!=null)client.player.sendMessage(Text.literal(enabled?"§a[MINE VISUALS] Фиксация бега включена":"§7[MINE VISUALS] Фиксация бега выключена"),true);}
    if(VisualSettings.isEnabled("zoom_hold",false) && zoomKey.isPressed() && !zoomActive){zoomActive=true;client.options.getFov().setValue(30);}
    else if((!VisualSettings.isEnabled("zoom_hold",false) || !zoomKey.isPressed()) && zoomActive){zoomActive=false;client.options.getFov().setValue(originalFov);}
    if(client.player!=null){
     boolean forward=client.options.forwardKey.isPressed() && !client.player.isSneaking() && !client.player.isUsingItem();
-    if((VisualSettings.isEnabled("auto_sprint",false) || sprintLocked) && forward && !client.player.horizontalCollision && client.player.isOnGround())client.player.setSprinting(true);
+    if((VisualSettings.isEnabled("auto_sprint",false) || VisualSettings.isEnabled("sprint_lock",false)) && forward && !client.player.horizontalCollision && client.player.isOnGround())client.player.setSprinting(true);
     if(VisualSettings.isEnabled("no_view_bobbing",false))client.options.getBobView().setValue(false);else client.options.getBobView().setValue(originalBobView);
     if(VisualSettings.isEnabled("auto_jump",false))client.options.getAutoJump().setValue(true);else client.options.getAutoJump().setValue(originalAutoJump);
     if(VisualSettings.isEnabled("fullbright",false))client.options.getGamma().setValue(16.0);else client.options.getGamma().setValue(originalGamma);
