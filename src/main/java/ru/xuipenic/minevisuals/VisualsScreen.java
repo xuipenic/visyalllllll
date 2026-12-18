@@ -9,9 +9,9 @@ public class VisualsScreen extends Screen {
     private static final int GREEN = 0xFF63E6A5;
     private static final int WHITE = 0xFFF0F5F2;
     private static final int MUTED = 0xFF91A49A;
-    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL", "VISUALS", "EFFECTS", "MUSIC"};
-    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств", "Интерфейс", "Эффекты", "Музыка"};
-    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах", "Изменение HUD", "Частицы и анимации", "Плеер и управление"};
+    private static final String[] TABS = {"HUD", "PLAYER", "WORLD", "ITEMS", "KILL", "VISUALS", "EFFECTS", "MUSIC", "GAMEPLAY"};
+    private static final String[] TAB_NAMES = {"Визуализация", "Игрок", "Мир", "Предметы", "Эффекты убийств", "Интерфейс", "Эффекты", "Музыка", "Геймплей"};
+    private static final String[] TAB_HINTS = {"Информация на экране", "Параметры персонажа", "Данные окружения", "Инвентарь и вещи", "Частицы при убийствах", "Изменение HUD", "Частицы и анимации", "Плеер и управление", "Камера и управление"};
 
     private String selectedTab = "HUD";
     private int panelX, panelY, panelWidth, panelHeight, scroll;
@@ -64,6 +64,12 @@ public class VisualsScreen extends Screen {
             case "kill_soul" -> "Soul Explosion"; case "kill_star" -> "Star Kill"; case "kill_fire" -> "Fire Ring"; case "kill_black_hole" -> "Чёрная дыра";
             case "better_near" -> "Better Near — игроки рядом";
             case "music_toggle" -> "Музыка: вкл / пауза";
+            case "auto_sprint" -> "Автобег";
+            case "no_view_bobbing" -> "Без покачивания камеры";
+            case "auto_jump" -> "Автопрыжок";
+            case "fullbright" -> "Повышенная яркость";
+            case "sprint_lock" -> "Фиксация бега";
+            case "zoom_hold" -> "Приближение камеры";
             case "aura_crystal" -> "Кристальная аура"; case "aura_soul" -> "Духовная аура";
             case "aura_flame" -> "Огненная аура"; case "aura_hearts" -> "Сердечная аура";
             case "aura_enchant" -> "Магическая аура"; case "trail_crystal" -> "Кристальный след";
