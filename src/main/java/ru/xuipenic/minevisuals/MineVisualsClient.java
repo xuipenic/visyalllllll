@@ -19,7 +19,7 @@ public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding saveProfileKey;
  private static KeyBinding loadProfileKey;
  private static KeyBinding hudEditorKey;
- private static KeyBinding hudScaleKey;
+ private static KeyBinding hudScaleKey;\n private static KeyBinding toggleHudKey;\n private static KeyBinding toggleBetterNearKey;
  @Override public void onInitializeClient(){
   VisualSettings.load();
   ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
@@ -46,7 +46,7 @@ public class MineVisualsClient implements ClientModInitializer {
   saveProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.save_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F7,"category.minevisuals"));
   loadProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.load_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F8,"category.minevisuals"));
   hudEditorKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_editor",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F9,"category.minevisuals"));
-  hudScaleKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_scale",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F10,"category.minevisuals"));
+  hudScaleKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_scale",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F10,"category.minevisuals"));\n  toggleHudKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_hud",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_M,"category.minevisuals"));\n  toggleBetterNearKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_better_near",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_V,"category.minevisuals"));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());
    while(addMarkerKey.wasPressed()){
@@ -55,12 +55,12 @@ public class MineVisualsClient implements ClientModInitializer {
    while(saveProfileKey.wasPressed()){VisualSettings.saveProfile();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Профиль сохранён."),false);}
    while(loadProfileKey.wasPressed()){VisualSettings.loadProfile();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Профиль загружен."),false);}
    while(hudEditorKey.wasPressed()){VisualSettings.hudEditor=!VisualSettings.hudEditor;if(!VisualSettings.hudEditor)VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal(VisualSettings.hudEditor?"§a[MINE VISUALS] HUD Editor включён: зажми ЛКМ и перетащи HUD.":"§7[MINE VISUALS] HUD Editor выключен. Позиция сохранена."),false);}
-   while(hudScaleKey.wasPressed()){VisualSettings.hudScale=VisualSettings.hudScale>=1.8f?0.6f:VisualSettings.hudScale+0.2f;VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Масштаб HUD: "+String.format(java.util.Locale.ROOT,"%.1f",VisualSettings.hudScale)+"x"),false);}
+   while(hudScaleKey.wasPressed()){VisualSettings.hudScale=VisualSettings.hudScale>=1.8f?0.6f:VisualSettings.hudScale+0.2f;VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal("§a[MINE VISUALS] Масштаб HUD: "+String.format(java.util.Locale.ROOT,"%.1f",VisualSettings.hudScale)+"x"),false);}\n   while(toggleHudKey.wasPressed()){VisualSettings.hudVisible=!VisualSettings.hudVisible;VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal(VisualSettings.hudVisible?"§a[MINE VISUALS] HUD включён":"§7[MINE VISUALS] HUD выключен"),false);}\n   while(toggleBetterNearKey.wasPressed()){boolean enabled=!VisualSettings.isEnabled("better_near",false);VisualSettings.setEnabled("better_near",enabled);if(client.player!=null)client.player.sendMessage(Text.literal(enabled?"§a[MINE VISUALS] Better Near включён":"§7[MINE VISUALS] Better Near выключен"),false);}
    if(VisualSettings.hudEditor && client.player!=null && org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(),GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS){int sw=client.getWindow().getScaledWidth(),sh=client.getWindow().getScaledHeight();VisualSettings.hudX=(int)(client.mouse.getX()*sw/client.getWindow().getWidth());VisualSettings.hudY=(int)(client.mouse.getY()*sh/client.getWindow().getHeight());}
    KillEffects.tick(client);
    VisualOverhaul.tick(client);
   });
-  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);renderWaypoint(client,ctx);VisualOverhaul.renderHud(client,ctx);});
+  HudRenderCallback.EVENT.register((ctx,tickDelta)->{MinecraftClient client=MinecraftClient.getInstance();renderHud(client,ctx);renderWaypoint(client,ctx);renderBetterNear(client,ctx);VisualOverhaul.renderHud(client,ctx);});
  }
  private static boolean defaultEnabled(String id){return switch(id){case "fps","clock","coords","health","armor","hunger","level","facing","biome","weather"->true;default->false;};}
  private static String translateLine(String line) {
