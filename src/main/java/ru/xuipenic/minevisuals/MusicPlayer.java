@@ -150,12 +150,6 @@ public final class MusicPlayer {
     public static double durationSeconds() {
         return clip != null && clip.isOpen() ? clip.getMicrosecondLength() / 1_000_000.0 : 0.0;
     }
-    public static String karaokeLine() {
-        return KaraokeLyrics.currentLine(positionSeconds());
-    }
-    public static String karaokeNextLine() {
-        return KaraokeLyrics.nextLine(positionSeconds());
-    }
     public static int progressPercent() {
         double duration = durationSeconds();
         return duration <= 0 ? 0 : (int)Math.min(100, positionSeconds() * 100.0 / duration);
