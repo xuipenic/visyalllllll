@@ -23,9 +23,11 @@ public class MineVisualsClient implements ClientModInitializer {
  private static KeyBinding toggleHudKey;
  private static KeyBinding toggleBetterNearKey;
  private static KeyBinding toggleMusicPlayerKey;
+ private static KeyBinding toggleMusicKey;
  private static boolean musicPlayerVisible = true;
  @Override public void onInitializeClient(){
   VisualSettings.load();
+  MusicPlayer.init();
   ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
    dispatcher.register(literal("mvwaypoint")
     .then(argument("x", IntegerArgumentType.integer())
@@ -53,7 +55,8 @@ public class MineVisualsClient implements ClientModInitializer {
   hudScaleKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_scale",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F10,"category.minevisuals"));
   toggleHudKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_hud",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_M,"category.minevisuals"));
   toggleBetterNearKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_better_near",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_V,"category.minevisuals"));
-  toggleMusicPlayerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music_player",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_P,"category.minevisuals"));
+  toggleMusicPlayerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music_player",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_J,"category.minevisuals"));
+  toggleMusicKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_N,"category.minevisuals"));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    while(openMenuKey.wasPressed())client.setScreen(client.currentScreen instanceof VisualsScreen?null:new VisualsScreen());
    while(addMarkerKey.wasPressed()){
@@ -66,6 +69,7 @@ public class MineVisualsClient implements ClientModInitializer {
    while(toggleHudKey.wasPressed()){VisualSettings.hudVisible=!VisualSettings.hudVisible;VisualSettings.save();if(client.player!=null)client.player.sendMessage(Text.literal(VisualSettings.hudVisible?"§a[MINE VISUALS] HUD включён":"§7[MINE VISUALS] HUD выключен"),false);}
    while(toggleBetterNearKey.wasPressed()){boolean enabled=!VisualSettings.isEnabled("better_near",false);VisualSettings.setEnabled("better_near",enabled);if(client.player!=null)client.player.sendMessage(Text.literal(enabled?"§a[MINE VISUALS] Better Near включён":"§7[MINE VISUALS] Better Near выключен"),false);}
    while(toggleMusicPlayerKey.wasPressed()){musicPlayerVisible=!musicPlayerVisible;}
+   while(toggleMusicKey.wasPressed()){MusicPlayer.toggle();}
    if(VisualSettings.hudEditor && client.player!=null && org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(),GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS){int sw=client.getWindow().getScaledWidth(),sh=client.getWindow().getScaledHeight();VisualSettings.hudX=(int)(client.mouse.getX()*sw/client.getWindow().getWidth());VisualSettings.hudY=(int)(client.mouse.getY()*sh/client.getWindow().getHeight());}
    KillEffects.tick(client);
    VisualOverhaul.tick(client);
@@ -112,11 +116,13 @@ public class MineVisualsClient implements ClientModInitializer {
  private static void renderMusicPlayer(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
   if(c.player==null||c.world==null||!musicPlayerVisible)return;
   int x=c.getWindow().getScaledWidth()-190,y=18,w=174,h=58;
-  rounded(ctx,x,y,w,h,9,0xD90A120E);
+  rounded(ctx,x,y,w,76,9,0xD90A120E);
   rounded(ctx,x,y,w,3,2,0xFF63E6A5);
-  ctx.drawTextWithShadow(c.textRenderer,Text.literal("MINE VISUALS PLAYER"),x+10,y+9,0xFF8BFFB5);
-  ctx.drawText(c.textRenderer,Text.literal("Музыка Minecraft"),x+10,y+25,0xFFF0F5F2,false);
-  ctx.drawText(c.textRenderer,Text.literal("ПЛЕЕР  •  P — скрыть"),x+10,y+41,0xFF9BEFC0,false);
+  ctx.drawTextWithShadow(c.textRenderer,Text.literal("MINE VISUALS PLAYER"),x+10,y+8,0xFF8BFFB5);
+  ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.trackName()),x+10,y+23,0xFFF0F5F2,false);
+  ctx.drawText(c.textRenderer,Text.literal(MusicPlayer.status()),x+10,y+38,MusicPlayer.status().equals("ИГРАЕТ")?0xFF63E6A5:0xFFB5C8BC,false);
+  ctx.drawText(c.textRenderer,Text.literal("N — пуск/пауза   J — скрыть"),x+10,y+53,0xFF9BEFC0,false);
+  ctx.drawText(c.textRenderer,Text.literal("ГРОМКОСТЬ  "+MusicPlayer.volumePercent()+"%   •   ТРЕКОВ  "+MusicPlayer.trackCount()),x+10,y+65,0xFF91A49A,false);
  }
  private static void renderBetterNear(MinecraftClient c, net.minecraft.client.gui.DrawContext ctx) {
   if(c.player==null||c.world==null||!VisualSettings.isEnabled("better_near",false))return;
