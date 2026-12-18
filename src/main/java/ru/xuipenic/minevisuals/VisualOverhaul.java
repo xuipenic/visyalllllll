@@ -144,6 +144,29 @@ public final class VisualOverhaul {
                     player.getZ() + (Math.random() - 0.5) * 0.5, 0, 0.015, 0);
         }
 
+
+        if (moving && player.isOnGround() && tick % 6 == 0) {
+            double fx = player.getX() + (Math.random() - 0.5) * 0.45;
+            double fz = player.getZ() + (Math.random() - 0.5) * 0.45;
+            if (VisualSettings.isEnabled("crystal_footsteps", false)) client.world.addParticle(ParticleTypes.END_ROD, fx, player.getY()+0.08, fz, 0, 0.02, 0);
+            if (VisualSettings.isEnabled("soul_footsteps", false)) client.world.addParticle(ParticleTypes.SOUL, fx, player.getY()+0.08, fz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("heart_footsteps", false)) client.world.addParticle(ParticleTypes.HEART, fx, player.getY()+0.12, fz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("cloud_footsteps", false)) client.world.addParticle(ParticleTypes.CLOUD, fx, player.getY()+0.05, fz, 0, 0.01, 0);
+            if (VisualSettings.isEnabled("magic_footsteps", false)) client.world.addParticle(ParticleTypes.ENCHANT, fx, player.getY()+0.12, fz, 0, 0.05, 0);
+        }
+        if (VisualSettings.isEnabled("sprint_crit", false) && moving && player.isSprinting() && tick % 4 == 0)
+            client.world.addParticle(ParticleTypes.CRIT, player.getX()-player.getVelocity().x, player.getY()+0.2, player.getZ()-player.getVelocity().z, 0, 0.025, 0);
+        if (VisualSettings.isEnabled("swim_bubbles", false) && player.isSwimming() && tick % 3 == 0)
+            client.world.addParticle(ParticleTypes.BUBBLE, player.getX(), player.getY()+0.35, player.getZ(), 0, 0.06, 0);
+        if (VisualSettings.isEnabled("water_surface_sparkles", false) && player.isTouchingWater() && tick % 8 == 0)
+            client.world.addParticle(ParticleTypes.SPLASH, player.getX()+(Math.random()-0.5), player.getY()+0.75, player.getZ()+(Math.random()-0.5), 0, 0.015, 0);
+        if (VisualSettings.isEnabled("night_glow_ring", false) && client.world.getTimeOfDay()%24000L > 13000L && client.world.getTimeOfDay()%24000L < 23000L && tick%7==0) {
+            double a=tick*0.22;
+            client.world.addParticle(ParticleTypes.GLOW, player.getX()+Math.cos(a)*0.85, player.getY()+0.5+Math.sin(a*1.3)*0.25, player.getZ()+Math.sin(a)*0.85, 0, 0.015, 0);
+        }
+        if (VisualSettings.isEnabled("landing_hearts", false) && !wasOnGround && player.isOnGround() && tick%2==0)
+            for(int i=0;i<6;i++) client.world.addParticle(ParticleTypes.HEART, player.getX()+(Math.random()-0.5)*0.8, player.getY()+0.15, player.getZ()+(Math.random()-0.5)*0.8, 0, 0.04, 0);
+
         wasOnGround = player.isOnGround();
 
         if (VisualSettings.isEnabled("water_bubbles", false) && player.isSubmergedInWater() && tick % 3 == 0) {
@@ -339,6 +362,18 @@ public final class VisualOverhaul {
         }
 
         int extraY = 8;
+
+        if (VisualSettings.isEnabled("biome_name_panel", false)) { drawPanel(ctx, client, "БИОМ  " + client.world.getBiome(client.player.getBlockPos()).getKey().map(k->k.getValue().getPath()).orElse("unknown"), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("block_underfoot_panel", false)) { drawPanel(ctx, client, "БЛОК  " + client.world.getBlockState(client.player.getBlockPos().down()).getBlock().getName().getString(), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("horizontal_speed_panel", false)) { drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"СКОРОСТЬ  %.2f",Math.hypot(client.player.getVelocity().x,client.player.getVelocity().z)*20), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("vertical_speed_panel", false)) { drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"ВЕРТИКАЛЬНО  %.2f",client.player.getVelocity().y*20), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("movement_state_panel", false)) { drawPanel(ctx, client, "ДВИЖЕНИЕ  " + (client.player.isFallFlying()?"ЭЛИТРЫ":client.player.isSwimming()?"ПЛАВАНИЕ":client.player.isSprinting()?"БЕГ":client.player.isSneaking()?"КРАДУСЬ":client.player.isOnGround()?"СТОЮ":"В ВОЗДУХЕ"), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("sprint_state_panel", false)) { drawPanel(ctx, client, "БЕГ  " + (client.player.isSprinting()?"ДА":"НЕТ"), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("sneak_state_panel", false)) { drawPanel(ctx, client, "ПРИСЕДАНИЕ  " + (client.player.isSneaking()?"ДА":"НЕТ"), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("swimming_state_panel", false)) { drawPanel(ctx, client, "ПЛАВАНИЕ  " + (client.player.isSwimming()?"ДА":"НЕТ"), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("flying_state_panel", false)) { drawPanel(ctx, client, "ЭЛИТРЫ  " + (client.player.isFallFlying()?"ДА":"НЕТ"), 8, extraY); extraY += 18; }
+        if (VisualSettings.isEnabled("session_timer_panel", false)) { long sec=sessionTicks/20; drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"СЕССИЯ  %02d:%02d:%02d",sec/3600,(sec/60)%60,sec%60), 8, extraY); extraY += 18; }
+
         if (VisualSettings.isEnabled("world_age_panel", false)) { drawPanel(ctx, client, "ВОЗРАСТ МИРА  " + (client.world.getTimeOfDay()/24000L+1), 8, extraY); extraY += 18; }
         if (VisualSettings.isEnabled("day_clock_panel", false)) { long t=Math.floorMod(client.world.getTimeOfDay(),24000L); drawPanel(ctx, client, String.format(java.util.Locale.ROOT,"ЧАСЫ МИРА  %02d:%02d",(t/1000+6)%24,(t%1000)*60/1000), 8, extraY); extraY += 18; }
         if (VisualSettings.isEnabled("weather_status_panel", false)) { drawPanel(ctx, client, "ПОГОДА  " + (client.world.isThundering()?"ГРОЗА":client.world.isRaining()?"ДОЖДЬ":"ЯСНО"), 8, extraY); extraY += 18; }
