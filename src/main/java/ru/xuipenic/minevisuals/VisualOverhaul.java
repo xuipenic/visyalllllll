@@ -450,6 +450,15 @@ public final class VisualOverhaul {
         }
     }
 
+        int batchY = 8;
+        for (var feature : VisualFeatures.all()) {
+            if (!feature.id().startsWith("batch40_") || !VisualSettings.isEnabled(feature.id(), false)) continue;
+            String line = VisualFeatures.value(feature, client);
+            drawPanel(ctx, client, line, 8, batchY);
+            batchY += 18;
+            if (batchY > sh - 20) break;
+        }
+
     private static void drawPanel(DrawContext ctx, MinecraftClient client, String text, int x, int y) {
         int width = client.textRenderer.getWidth(text);
         ctx.fill(x - 5, y - 3, x + width + 5, y + 12, 0xB8101713);
