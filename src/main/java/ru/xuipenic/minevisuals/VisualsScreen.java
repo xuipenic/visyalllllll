@@ -195,5 +195,14 @@ public class VisualsScreen extends Screen {
         return true;
     }
 
-    private static void rounded(DrawContext ctx, int x, int y, int w, int h, int r, int color) {\n        int radius = Math.max(1, Math.min(r, Math.min(w / 2, h / 2)));\n        for (int row = 0; row < h; row++) {\n            int edge = row < radius ? radius - (int)Math.sqrt(radius * radius - (radius - row) * (radius - row))\n                : row >= h - radius ? radius - (int)Math.sqrt(radius * radius - (row - (h - radius - 1)) * (row - (h - radius - 1))) : 0;\n            ctx.fill(x + edge, y + row, x + w - edge, y + row + 1, color);\n        }\n    }\n\n    @Override public boolean shouldPause() { return false; }
+    private static void rounded(DrawContext ctx, int x, int y, int w, int h, int r, int color) {
+        int radius = Math.max(1, Math.min(r, Math.min(w / 2, h / 2)));
+        for (int row = 0; row < h; row++) {
+            int edge = row < radius ? radius - (int)Math.sqrt(radius * radius - (radius - row) * (radius - row))
+                : row >= h - radius ? radius - (int)Math.sqrt(radius * radius - (row - (h - radius - 1)) * (row - (h - radius - 1))) : 0;
+            ctx.fill(x + edge, y + row, x + w - edge, y + row + 1, color);
+        }
+    }
+
+    @Override public boolean shouldPause() { return false; }
 }
