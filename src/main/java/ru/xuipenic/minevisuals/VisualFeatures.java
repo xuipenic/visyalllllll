@@ -231,6 +231,12 @@ public final class VisualFeatures {
   add("flying_state_panel","Статус полёта","VISUALS",c->"ЭЛИТРЫ  "+yes(c.player.isFallFlying()));
   add("session_timer_panel","Таймер сессии","VISUALS",c->"СЕССИЯ  "+sessionTime());
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
+  add("auto_sprint","Автобег","GAMEPLAY",c->"Автоматически бежит при движении вперёд");
+  add("no_view_bobbing","Без покачивания камеры","GAMEPLAY",c->"Убирает покачивание камеры при ходьбе");
+  add("auto_jump","Автопрыжок","GAMEPLAY",c->"Включает стандартный автопрыжок Minecraft");
+  add("fullbright","Повышенная яркость","GAMEPLAY",c->"Поднимает гамму клиента до максимума");
+  add("sprint_lock","Фиксация бега","GAMEPLAY",c->"G — переключить фиксацию бега");
+  add("zoom_hold","Приближение камеры","GAMEPLAY",c->"Удерживай C для приближения");
 
   add("batch40_world_seed","Сид мира","WORLD",c->"СИД МИРА  НЕДОСТУПЕН В КЛИЕНТЕ");
   add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",c.player.getPos().distanceTo(c.world.getSpawnPos().toCenterPos())));
