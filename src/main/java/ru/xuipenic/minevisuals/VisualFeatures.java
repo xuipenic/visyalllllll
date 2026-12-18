@@ -162,6 +162,20 @@ public final class VisualFeatures {
   add("inventory_max_stack","Самый большой стак","ITEMS",c->{int n=0;for(int i=0;i<36;i++)n=Math.max(n,c.player.getInventory().getStack(i).getCount());return "МАКСИМАЛЬНЫЙ СТАК  "+n;});
   add("inventory_small_stacks","Неполные стаки в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()<s.getMaxCount())n++;}return "НЕПОЛНЫХ СТАКОВ  "+n;});
 
+
+  add("ping_panel","Пинг на экране","VISUALS",c->{var n=c.getNetworkHandler();var e=n==null?null:n.getPlayerListEntry(c.player.getUuid());return "ПИНГ  "+(e==null?"—":e.getLatency()+" мс");});
+  add("direction_compass","Компас направлений","VISUALS",c->"НАПРАВЛЕНИЕ  "+c.player.getHorizontalFacing().asString().toUpperCase(Locale.ROOT));
+  add("coords_panel","Панель координат","VISUALS",c->"XYZ  "+c.player.getBlockX()+" / "+c.player.getBlockY()+" / "+c.player.getBlockZ());
+  add("health_text_panel","Здоровье на экране","VISUALS",c->String.format(Locale.ROOT,"ЗДОРОВЬЕ  %.1f / %.1f",c.player.getHealth(),c.player.getMaxHealth()));
+  add("hunger_text_panel","Голод на экране","VISUALS",c->"ГОЛОД  "+c.player.getHungerManager().getFoodLevel()+" / 20");
+  add("xp_text_panel","Опыт на экране","VISUALS",c->"УРОВЕНЬ  "+c.player.experienceLevel+"  •  "+Math.round(c.player.experienceProgress*100)+"%");
+  add("armor_text_panel","Броня на экране","VISUALS",c->"БРОНЯ  "+c.player.getArmor()+" / 20");
+  add("main_hand_panel","Предмет в руке","VISUALS",c->"РУКА  "+(c.player.getMainHandStack().isEmpty()?"ПУСТО":c.player.getMainHandStack().getName().getString()+" ×"+c.player.getMainHandStack().getCount()));
+  add("offhand_panel","Предмет во второй руке","VISUALS",c->"ВТОРАЯ РУКА  "+(c.player.getOffHandStack().isEmpty()?"ПУСТО":c.player.getOffHandStack().getName().getString()+" ×"+c.player.getOffHandStack().getCount()));
+  add("fps_panel","FPS на экране","VISUALS",c->"FPS  "+c.getCurrentFps());
+  add("day_phase_panel","Фаза дня на экране","VISUALS",c->{long t=Math.floorMod(c.world.getTimeOfDay(),24000L);return "ВРЕМЯ  "+(t<6000?"УТРО":t<12000?"ДЕНЬ":t<18000?"ВЕЧЕР":"НОЧЬ");});
+  add("light_level_panel","Освещённость на экране","VISUALS",c->"СВЕТ  "+c.world.getLightLevel(c.player.getBlockPos())+" / 15");
+
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
 
   for(int slot=0;slot<36;slot++){final int i=slot;add("slot_"+i,"Inventory Slot "+(i+1),"ITEMS",c->{ItemStack s=c.player.getInventory().getStack(i);return "SLOT "+(i+1)+"  "+(s.isEmpty()?"EMPTY":s.getName().getString()+" x"+s.getCount());});}
