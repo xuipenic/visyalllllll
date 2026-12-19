@@ -29,6 +29,9 @@ jobs:
         with:
           gradle-version: '9.2.1'
 
+      - name: Migrate sources to Mojang mappings
+        run: gradle --no-daemon migrateMappings --input src/main/java --output src/main/java --mappings "net.minecraft:mappings:1.21.11" --overrideInputsIHaveABackup
+
       - name: Build Fabric mod
         run: gradle --no-daemon build
 
