@@ -1,5 +1,5 @@
-name: Build MINE VISUALS 100
-# Rebuild after Emerald menu clarity and click-alignment fixes
+name: Build MINE VISUALS 100 — Minecraft 1.21.11
+# Port MINE VISUALS to Minecraft 1.21.11 Fabric
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12'
+          gradle-version: '9.2.1'
 
       - name: Build Fabric mod
         run: gradle --no-daemon build
@@ -35,6 +35,6 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: MINE-VISUALS-100-Fabric-1.21.1
+          name: MINE-VISUALS-100-Fabric-1.21.11
           path: build/libs/*.jar
           if-no-files-found: error
