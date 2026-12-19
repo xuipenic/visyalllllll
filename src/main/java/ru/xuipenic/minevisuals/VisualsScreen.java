@@ -1,6 +1,7 @@
 package ru.xuipenic.minevisuals;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import java.util.List;
@@ -287,7 +288,10 @@ public class VisualsScreen extends Screen {
         super.render(ctx, mx, my, delta);
     }
 
-    @Override public boolean mouseClicked(double mx, double my, int button) {
+    @Override public boolean mouseClicked(Click click, boolean doubled) {
+        double mx = click.x();
+        double my = click.y();
+        int button = click.button();
         if (button == 0) {
             for (int i = 0; i < TABS.length; i++) {
                 int y = panelY + 108 + i * 55;
@@ -309,7 +313,7 @@ public class VisualsScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
