@@ -51,28 +51,28 @@ public final class KillEffects {
         if (VisualSettings.isEnabled("kill_emerald", true)) {
             for (int i = 0; i < 24; i++) {
                 double angle = Math.PI * 2.0 * i / 24.0;
-                world.addParticle(ParticleTypes.HAPPY_VILLAGER, x, y, z,
+                world.addParticle(ParticleTypes.HAPPY_VILLAGER, false, false, x, y, z,
                         Math.cos(angle) * 0.22, 0.08 + (i % 4) * 0.035, Math.sin(angle) * 0.22);
             }
         }
         if (VisualSettings.isEnabled("kill_lightning", false)) {
             for (int i = 0; i < 18; i++) {
                 double angle = Math.PI * 2.0 * i / 18.0;
-                world.addParticle(ParticleTypes.ELECTRIC_SPARK, x, y, z,
+                world.addParticle(ParticleTypes.ELECTRIC_SPARK, false, false, x, y, z,
                         Math.cos(angle) * 0.18, 0.12 + (i % 3) * 0.06, Math.sin(angle) * 0.18);
             }
         }
         if (VisualSettings.isEnabled("kill_soul", false)) {
             for (int i = 0; i < 22; i++) {
                 double angle = Math.PI * 2.0 * i / 22.0;
-                world.addParticle(ParticleTypes.SOUL, x, y, z,
+                world.addParticle(ParticleTypes.SOUL, false, false, x, y, z,
                         Math.cos(angle) * 0.12, 0.08 + (i % 5) * 0.04, Math.sin(angle) * 0.12);
             }
         }
         if (VisualSettings.isEnabled("kill_star", false)) {
             for (int i = 0; i < 20; i++) {
                 double angle = Math.PI * 2.0 * i / 20.0;
-                world.addParticle(ParticleTypes.END_ROD, x, y, z,
+                world.addParticle(ParticleTypes.END_ROD, false, false, x, y, z,
                         Math.cos(angle) * 0.16, 0.10 + (i % 4) * 0.05, Math.sin(angle) * 0.16);
             }
         }
@@ -85,14 +85,14 @@ public final class KillEffects {
                 double pz = z + Math.sin(angle) * radius;
                 double inward = 0.035 + (i % 4) * 0.008;
                 double swirl = 0.045;
-                world.addParticle(ParticleTypes.PORTAL, px, y + Math.sin(angle * 3.0) * 0.18, pz,
+                world.addParticle(ParticleTypes.PORTAL, false, false, px, y + Math.sin(angle * 3.0) * 0.18, pz,
                         -Math.cos(angle) * inward - Math.sin(angle) * swirl,
                         0.025 + (i % 5) * 0.012,
                         -Math.sin(angle) * inward + Math.cos(angle) * swirl);
             }
             for (int i = 0; i < 18; i++) {
                 double angle = Math.PI * 2.0 * i / 18.0;
-                world.addParticle(ParticleTypes.LARGE_SMOKE,
+                world.addParticle(ParticleTypes.LARGE_SMOKE, false, false,
                         x + Math.cos(angle) * 0.35, y, z + Math.sin(angle) * 0.35,
                         -Math.cos(angle) * 0.035, 0.025, -Math.sin(angle) * 0.035);
             }
@@ -100,7 +100,7 @@ public final class KillEffects {
         if (VisualSettings.isEnabled("kill_fire", false)) {
             for (int i = 0; i < 28; i++) {
                 double angle = Math.PI * 2.0 * i / 28.0;
-                world.addParticle(ParticleTypes.FLAME, x + Math.cos(angle) * 0.55, y, z + Math.sin(angle) * 0.55,
+                world.addParticle(ParticleTypes.FLAME, false, false, x + Math.cos(angle) * 0.55, y, z + Math.sin(angle) * 0.55,
                         Math.cos(angle) * 0.025, 0.07, Math.sin(angle) * 0.025);
             }
         }
