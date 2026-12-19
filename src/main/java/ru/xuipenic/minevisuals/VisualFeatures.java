@@ -136,7 +136,7 @@ public final class VisualFeatures {
   add("block_below","Блок под ногами","WORLD",c->"ПОД НОГАМИ  "+c.world.getBlockState(c.player.getBlockPos().down()).getBlock().getTranslationKey());
   add("block_above","Блок над головой","WORLD",c->"НАД ГОЛОВОЙ  "+c.world.getBlockState(c.player.getBlockPos().up()).getBlock().getTranslationKey());
   add("world_difficulty","Сложность мира","WORLD",c->"СЛОЖНОСТЬ  "+c.world.getDifficulty().toString());
-  add("world_spawn","Точка появления мира","WORLD",c->"СПАВН  "+c.world.getLevelProperties().getSpawnPos().toShortString());
+  add("world_spawn","Точка появления мира","WORLD",c->"СПАВН  "+c.world.getSpawnPoint().getPos().toShortString());
   add("day_phase","Фаза игрового дня","WORLD",c->{long t=Math.floorMod(c.world.getTimeOfDay(),24000L);return "ФАЗА ДНЯ  "+(t<6000?"УТРО":t<12000?"ДЕНЬ":t<18000?"ВЕЧЕР":"НОЧЬ");});
   add("server_players","Игроки на сервере","WORLD",c->"ИГРОКОВ ОНЛАЙН  "+(c.getNetworkHandler()==null?0:c.getNetworkHandler().getPlayerList().size()));
   add("server_ping","Задержка соединения","WORLD",c->{var n=c.getNetworkHandler();var e=n==null?null:n.getPlayerListEntry(c.player.getUuid());return "PING  "+(e==null?"—":e.getLatency()+" ms");});
@@ -239,7 +239,7 @@ public final class VisualFeatures {
   add("zoom_hold","Приближение камеры","GAMEPLAY",c->"Удерживай C для приближения");
 
   add("batch40_world_seed","Сид мира","WORLD",c->"СИД МИРА  НЕДОСТУПЕН В КЛИЕНТЕ");
-  add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",Math.sqrt(Math.pow(c.player.getX()-c.world.getLevelProperties().getSpawnPos().getX()-0.5,2)+Math.pow(c.player.getZ()-c.world.getLevelProperties().getSpawnPos().getZ()-0.5,2))));
+  add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",Math.sqrt(Math.pow(c.player.getX()-c.world.getSpawnPoint().getPos().getX()-0.5,2)+Math.pow(c.player.getZ()-c.world.getSpawnPoint().getPos().getZ()-0.5,2))));
   add("batch40_height_limit","Высота мира","WORLD",c->"ВЫСОТА МИРА  "+c.world.getBottomY()+"…"+c.world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, c.player.getBlockX(), c.player.getBlockZ()));
   add("batch40_local_light","Свет от блоков","WORLD",c->"БЛОЧНЫЙ СВЕТ  "+c.world.getLightLevel(net.minecraft.world.LightType.BLOCK,c.player.getBlockPos()));
   add("batch40_sky_light","Свет неба","WORLD",c->"СВЕТ НЕБА  "+c.world.getLightLevel(net.minecraft.world.LightType.SKY,c.player.getBlockPos()));
