@@ -11,9 +11,11 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class MineVisualsClient implements ClientModInitializer {
+ private static final KeyBinding.Category CATEGORY = KeyBinding.Category.create(Identifier.of("minevisuals", "main"));
  private static KeyBinding openMenuKey;
  private static KeyBinding addMarkerKey;
  private static KeyBinding saveProfileKey;
@@ -55,18 +57,18 @@ public class MineVisualsClient implements ClientModInitializer {
      return 1;
     })));
   });
-  openMenuKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.open_menu",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,"category.minevisuals"));
-  addMarkerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.add_marker",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F6,"category.minevisuals"));
-  saveProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.save_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F7,"category.minevisuals"));
-  loadProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.load_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F8,"category.minevisuals"));
-  hudEditorKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_editor",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F9,"category.minevisuals"));
-  hudScaleKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_scale",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F10,"category.minevisuals"));
-  toggleHudKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_hud",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_M,"category.minevisuals"));
-  toggleBetterNearKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_better_near",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_V,"category.minevisuals"));
-  toggleMusicPlayerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music_player",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_J,"category.minevisuals"));
-  toggleMusicKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_N,"category.minevisuals"));
-  zoomKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.zoom",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,"category.minevisuals"));
-  sprintLockKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.sprint_lock",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_G,"category.minevisuals"));
+  openMenuKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.open_menu",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_RIGHT_SHIFT,CATEGORY));
+  addMarkerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.add_marker",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F6,CATEGORY));
+  saveProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.save_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F7,CATEGORY));
+  loadProfileKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.load_profile",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F8,CATEGORY));
+  hudEditorKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_editor",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F9,CATEGORY));
+  hudScaleKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.hud_scale",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_F10,CATEGORY));
+  toggleHudKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_hud",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_M,CATEGORY));
+  toggleBetterNearKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_better_near",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_V,CATEGORY));
+  toggleMusicPlayerKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music_player",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_J,CATEGORY));
+  toggleMusicKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.toggle_music",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_N,CATEGORY));
+  zoomKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.zoom",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_C,CATEGORY));
+  sprintLockKey=KeyBindingHelper.registerKeyBinding(new KeyBinding("key.minevisuals.sprint_lock",InputUtil.Type.KEYSYM,GLFW.GLFW_KEY_G,CATEGORY));
   ClientTickEvents.END_CLIENT_TICK.register(client->{
    if(!originalsCaptured && client.options!=null){
     originalFov=client.options.getFov().getValue();
@@ -196,9 +198,9 @@ public class MineVisualsClient implements ClientModInitializer {
  }
  private static void renderHud(MinecraftClient c,net.minecraft.client.gui.DrawContext ctx){
   if(c.player==null||c.world==null||!VisualSettings.hudVisible)return;
-  ctx.getMatrices().push();
-  ctx.getMatrices().translate(VisualSettings.hudX, VisualSettings.hudY, 0);
-  ctx.getMatrices().scale(VisualSettings.hudScale, VisualSettings.hudScale, 1.0f);
+  ctx.getMatrices().pushMatrix();
+  ctx.getMatrices().translate((float) VisualSettings.hudX, (float) VisualSettings.hudY);
+  ctx.getMatrices().scale(VisualSettings.hudScale, VisualSettings.hudScale);
   int y=0;
   for(var f:VisualFeatures.all()){
    if(!VisualSettings.isEnabled(f.id(),defaultEnabled(f.id())))continue;
@@ -207,7 +209,7 @@ public class MineVisualsClient implements ClientModInitializer {
    ctx.drawText(c.textRenderer,Text.literal(line),8,y,VisualSettings.emeraldAccent?0xFF55FF99:0xFFF2F5F4,VisualSettings.shadow);
    y+=VisualSettings.compactHud?10:13;if(y>c.getWindow().getScaledHeight()-12)break;
   }
-  ctx.getMatrices().pop();
+  ctx.getMatrices().popMatrix();
   if(VisualSettings.hudEditor){ctx.fill(VisualSettings.hudX-2,VisualSettings.hudY-2,VisualSettings.hudX+94,VisualSettings.hudY+12,0xAA123D2A);ctx.drawText(c.textRenderer,Text.literal("HUD EDITOR"),VisualSettings.hudX,VisualSettings.hudY,0xFF8BFFB5,false);}
  }
 }
