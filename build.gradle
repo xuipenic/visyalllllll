@@ -23,7 +23,7 @@ dependencies {
     bundledAudio 'com.googlecode.soundlibs:mp3spi:1.9.5.4'
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
 
-    mappings loom.officialMojangMappings()
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
@@ -43,11 +43,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = "UTF-8"
 }
 
-sourceSets {
-    main {
-        java.setSrcDirs(["remappedSrc"])
-    }
-}
 
 java {
     sourceCompatibility = JavaVersion.VERSION_21
