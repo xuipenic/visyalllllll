@@ -234,7 +234,7 @@ public class VisualsScreen extends Screen {
         rounded(ctx, panelX + 22, panelY + 22, 30, 30, 8, 0xFF1C4A34);
         ctx.drawTextWithShadow(textRenderer, "M", panelX + 32, panelY + 31, GREEN);
         ctx.drawTextWithShadow(textRenderer, "MINE VISUALS", panelX + 64, panelY + 25, WHITE);
-        ctx.drawText(textRenderer, "EMERALD  •  1.21.1", panelX + 64, panelY + 42, MUTED, false);
+        ctx.drawText(textRenderer, "EMERALD  •  1.21.11", panelX + 64, panelY + 42, MUTED, false);
 
         // Sidebar categories
         ctx.drawText(textRenderer, "КАТЕГОРИИ", panelX + 22, panelY + 88, 0xFF64786D, false);
