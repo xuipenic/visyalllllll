@@ -63,7 +63,7 @@ public final class VisualFeatures {
   add("main_remaining","Durability Remaining","ITEMS",c->"DURABILITY LEFT  "+remaining(c.player.getMainHandStack()));
   add("off_item","Offhand Item","ITEMS",c->"OFFHAND  "+item(c.player.getOffHandStack()));
   add("off_durability","Offhand Durability","ITEMS",c->"OFFHAND DURABILITY  "+durability(c.player.getOffHandStack()));
-  add("selected_slot","Selected Hotbar Slot","ITEMS",c->"HOTBAR SLOT  "+(c.player.getInventory().selectedSlot+1));
+  add("selected_slot","Selected Hotbar Slot","ITEMS",c->"HOTBAR SLOT  "+(c.player.getInventory().getSelectedSlot()+1));
   add("empty_slots","Empty Inventory Slots","ITEMS",c->"EMPTY SLOTS  "+emptySlots(c));
   add("used_slots","Used Inventory Slots","ITEMS",c->"USED SLOTS  "+(36-emptySlots(c)));
   add("total_items","Total Inventory Items","ITEMS",c->"ITEM COUNT  "+totalItems(c));
@@ -119,10 +119,10 @@ public final class VisualFeatures {
   add("air_percent","Запас воздуха в процентах","PLAYER",c->"ВОЗДУХ  "+Math.round(100.0*c.player.getAir()/Math.max(1,c.player.getMaxAir()))+"%");
   add("attack_cooldown","Перезарядка атаки","PLAYER",c->"ПЕРЕЗАРЯДКА  "+Math.round(c.player.getAttackCooldownProgress(0.0F)*100)+"%");
   add("on_fire","Статус горения","PLAYER",c->"ГОРИТ  "+yes(c.player.isOnFire()));
-  add("wet_status","Статус намокания","PLAYER",c->"МОКРЫЙ  "+yes(c.player.isWet()));
+  add("wet_status","Статус намокания","PLAYER",c->"МОКРЫЙ  "+yes(c.player.isTouchingWater()));
   add("water_status","Контакт с водой","PLAYER",c->"В ВОДЕ  "+yes(c.player.isTouchingWater()));
   add("lava_status","Контакт с лавой","PLAYER",c->"В ЛАВЕ  "+yes(c.player.isInLava()));
-  add("elytra_status","Полёт на элитрах","PLAYER",c->"ЭЛИТРЫ  "+yes(c.player.isFallFlying()));
+  add("elytra_status","Полёт на элитрах","PLAYER",c->"ЭЛИТРЫ  "+yes(c.player.isGliding()));
   add("using_item_status","Использование предмета","PLAYER",c->"ИСПОЛЬЗУЕТ ПРЕДМЕТ  "+yes(c.player.isUsingItem()));
   add("blocking_status","Блокирование щитом","PLAYER",c->"БЛОКИРУЕТ  "+yes(c.player.isBlocking()));
   add("alive_status","Статус персонажа","PLAYER",c->"ЖИВ  "+yes(c.player.isAlive()));
@@ -136,7 +136,7 @@ public final class VisualFeatures {
   add("block_below","Блок под ногами","WORLD",c->"ПОД НОГАМИ  "+c.world.getBlockState(c.player.getBlockPos().down()).getBlock().getTranslationKey());
   add("block_above","Блок над головой","WORLD",c->"НАД ГОЛОВОЙ  "+c.world.getBlockState(c.player.getBlockPos().up()).getBlock().getTranslationKey());
   add("world_difficulty","Сложность мира","WORLD",c->"СЛОЖНОСТЬ  "+c.world.getDifficulty().toString());
-  add("world_spawn","Точка появления мира","WORLD",c->"СПАВН  "+c.world.getSpawnPos().toShortString());
+  add("world_spawn","Точка появления мира","WORLD",c->"СПАВН  "+c.world.getLevelProperties().getSpawnPos().toShortString());
   add("day_phase","Фаза игрового дня","WORLD",c->{long t=Math.floorMod(c.world.getTimeOfDay(),24000L);return "ФАЗА ДНЯ  "+(t<6000?"УТРО":t<12000?"ДЕНЬ":t<18000?"ВЕЧЕР":"НОЧЬ");});
   add("server_players","Игроки на сервере","WORLD",c->"ИГРОКОВ ОНЛАЙН  "+(c.getNetworkHandler()==null?0:c.getNetworkHandler().getPlayerList().size()));
   add("server_ping","Задержка соединения","WORLD",c->{var n=c.getNetworkHandler();var e=n==null?null:n.getPlayerListEntry(c.player.getUuid());return "PING  "+(e==null?"—":e.getLatency()+" ms");});
@@ -158,7 +158,7 @@ public final class VisualFeatures {
   add("inventory_enchanted_items","Зачарованные предметы","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).hasEnchantments())n++;return "ЗАЧАРОВАННЫХ ПРЕДМЕТОВ  "+n;});
   add("inventory_durable_items","Предметы с прочностью","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).isDamageable())n++;return "ПРЕДМЕТОВ С ПРОЧНОСТЬЮ  "+n;});
   add("inventory_food_stacks","Стаки еды в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++)if(c.player.getInventory().getStack(i).get(DataComponentTypes.FOOD)!=null)n++;return "СТАКОВ ЕДЫ  "+n;});
-  add("inventory_armor_items","Предметы брони в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getItem() instanceof net.minecraft.item.ArmorItem)n++;}return "ПРЕДМЕТОВ БРОНИ  "+n;});
+  add("inventory_armor_items","Предметы брони в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.get(DataComponentTypes.EQUIPPABLE) != null)n++;}return "ПРЕДМЕТОВ БРОНИ  "+n;});
   add("inventory_max_stack","Самый большой стак","ITEMS",c->{int n=0;for(int i=0;i<36;i++)n=Math.max(n,c.player.getInventory().getStack(i).getCount());return "МАКСИМАЛЬНЫЙ СТАК  "+n;});
   add("inventory_small_stacks","Неполные стаки в инвентаре","ITEMS",c->{int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()<s.getMaxCount())n++;}return "НЕПОЛНЫХ СТАКОВ  "+n;});
 
@@ -214,7 +214,7 @@ public final class VisualFeatures {
   add("saturation_panel","Насыщение голода","VISUALS",c->String.format(Locale.ROOT,"НАСЫЩЕНИЕ  %.1f",c.player.getHungerManager().getSaturationLevel()));
   add("armor_durability_panel","Прочность брони","VISUALS",c->"ПРОЧНОСТЬ БРОНИ  "+armorRemaining(c));
   add("offhand_durability_panel","Прочность второй руки","VISUALS",c->"ВТОРАЯ РУКА  "+durability(c.player.getOffHandStack()));
-  add("selected_slot_panel","Выбранная ячейка","VISUALS",c->"СЛОТ  "+(c.player.getInventory().selectedSlot+1)+" / 9");
+  add("selected_slot_panel","Выбранная ячейка","VISUALS",c->"СЛОТ  "+(c.player.getInventory().getSelectedSlot()+1)+" / 9");
   add("hotbar_items_panel","Предметы хотбара","VISUALS",c->"ПРЕДМЕТОВ ХОТБАРА  "+hotbarItems(c));
   add("effects_count_panel","Количество эффектов","VISUALS",c->"ЭФФЕКТЫ  "+c.player.getStatusEffects().size());
   add("fire_status_panel","Статус огня","VISUALS",c->"ГОРЕНИЕ  "+yes(c.player.isOnFire()));
@@ -224,11 +224,11 @@ public final class VisualFeatures {
   add("block_underfoot_panel","Блок под ногами","VISUALS",c->"БЛОК  "+c.world.getBlockState(c.player.getBlockPos().down()).getBlock().getName().getString());
   add("horizontal_speed_panel","Скорость по горизонтали","VISUALS",c->String.format(Locale.ROOT,"СКОРОСТЬ  %.2f",Math.hypot(c.player.getVelocity().x,c.player.getVelocity().z)*20));
   add("vertical_speed_panel","Скорость по вертикали","VISUALS",c->String.format(Locale.ROOT,"ВЕРТИКАЛЬНО  %.2f",c.player.getVelocity().y*20));
-  add("movement_state_panel","Состояние движения","VISUALS",c->"ДВИЖЕНИЕ  "+(c.player.isFallFlying()?"ЭЛИТРЫ":c.player.isSwimming()?"ПЛАВАНИЕ":c.player.isSprinting()?"БЕГ":c.player.isSneaking()?"КРАДУСЬ":c.player.isOnGround()?"СТОЮ":"В ПОЛЁТЕ"));
+  add("movement_state_panel","Состояние движения","VISUALS",c->"ДВИЖЕНИЕ  "+(c.player.isGliding()?"ЭЛИТРЫ":c.player.isSwimming()?"ПЛАВАНИЕ":c.player.isSprinting()?"БЕГ":c.player.isSneaking()?"КРАДУСЬ":c.player.isOnGround()?"СТОЮ":"В ПОЛЁТЕ"));
   add("sprint_state_panel","Статус бега","VISUALS",c->"БЕГ  "+yes(c.player.isSprinting()));
   add("sneak_state_panel","Статус приседания","VISUALS",c->"ПРИСЕДАНИЕ  "+yes(c.player.isSneaking()));
   add("swimming_state_panel","Статус плавания","VISUALS",c->"ПЛАВАНИЕ  "+yes(c.player.isSwimming()));
-  add("flying_state_panel","Статус полёта","VISUALS",c->"ЭЛИТРЫ  "+yes(c.player.isFallFlying()));
+  add("flying_state_panel","Статус полёта","VISUALS",c->"ЭЛИТРЫ  "+yes(c.player.isGliding()));
   add("session_timer_panel","Таймер сессии","VISUALS",c->"СЕССИЯ  "+sessionTime());
   add("music_toggle","Переключатель музыки","MUSIC",c->MusicPlayer.isPlaying()?"МУЗЫКА  ИГРАЕТ":"МУЗЫКА  ПАУЗА");
   add("auto_sprint","Автобег","GAMEPLAY",c->"Автоматически бежит при движении вперёд");
@@ -239,8 +239,8 @@ public final class VisualFeatures {
   add("zoom_hold","Приближение камеры","GAMEPLAY",c->"Удерживай C для приближения");
 
   add("batch40_world_seed","Сид мира","WORLD",c->"СИД МИРА  НЕДОСТУПЕН В КЛИЕНТЕ");
-  add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",c.player.getPos().distanceTo(c.world.getSpawnPos().toCenterPos())));
-  add("batch40_height_limit","Высота мира","WORLD",c->"ВЫСОТА МИРА  "+c.world.getBottomY()+"…"+c.world.getTopY());
+  add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",Math.sqrt(Math.pow(c.player.getX()-c.world.getLevelProperties().getSpawnPos().getX()-0.5,2)+Math.pow(c.player.getZ()-c.world.getLevelProperties().getSpawnPos().getZ()-0.5,2))));
+  add("batch40_height_limit","Высота мира","WORLD",c->"ВЫСОТА МИРА  "+c.world.getBottomY()+"…"+c.world.getTopY(net.minecraft.world.Heightmap.Type.WORLD_SURFACE, c.player.getBlockX(), c.player.getBlockZ()));
   add("batch40_local_light","Свет от блоков","WORLD",c->"БЛОЧНЫЙ СВЕТ  "+c.world.getLightLevel(net.minecraft.world.LightType.BLOCK,c.player.getBlockPos()));
   add("batch40_sky_light","Свет неба","WORLD",c->"СВЕТ НЕБА  "+c.world.getLightLevel(net.minecraft.world.LightType.SKY,c.player.getBlockPos()));
   add("batch40_chunk_loaded","Загружен чанк","WORLD",c->"ЧАНК ЗАГРУЖЕН  "+yes(c.world.isChunkLoaded(c.player.getBlockX()>>4,c.player.getBlockZ()>>4)));
@@ -253,11 +253,11 @@ public final class VisualFeatures {
   add("batch40_attack_strength","Сила удара","PLAYER",c->"СИЛА УДАРА  "+Math.round(c.player.getAttackCooldownProgress(0.0F)*100)+"%");
   add("batch40_walk_speed","Скорость ходьбы","PLAYER",c->String.format(Locale.ROOT,"ХОДЬБА  %.2f",Math.hypot(c.player.getVelocity().x,c.player.getVelocity().z)*20));
   add("batch40_jump_state","Состояние прыжка","PLAYER",c->"ПРЫЖОК  "+(c.player.getVelocity().y>0.08?"ДА":"НЕТ"));
-  add("batch40_fall_flying","Элитры активны","PLAYER",c->"ЭЛИТРЫ  "+yes(c.player.isFallFlying()));
+  add("batch40_fall_flying","Элитры активны","PLAYER",c->"ЭЛИТРЫ  "+yes(c.player.isGliding()));
   add("batch40_hand_item_count","Предметов в руке","ITEMS",c->"В РУКЕ  "+count(c.player.getMainHandStack()));
   add("batch40_offhand_item_name","Предмет второй руки","ITEMS",c->"ВТОРАЯ РУКА  "+item(c.player.getOffHandStack()));
-  add("batch40_armor_slots","Надето брони","ITEMS",c->{int n=0;for(ItemStack s:c.player.getArmorItems())if(!s.isEmpty())n++;return "ЧАСТЕЙ БРОНИ  "+n+"/4";});
-  add("batch40_armor_names","Комплект брони","ITEMS",c->{StringJoiner j=new StringJoiner(", ");for(ItemStack s:c.player.getArmorItems())if(!s.isEmpty())j.add(s.getName().getString());return "БРОНЯ  "+(j.length()==0?"НЕТ":j.toString());});
+  add("batch40_armor_slots","Надето брони","ITEMS",c->{int n=0;for(ItemStack s:armorStacks(c))if(!s.isEmpty())n++;return "ЧАСТЕЙ БРОНИ  "+n+"/4";});
+  add("batch40_armor_names","Комплект брони","ITEMS",c->{StringJoiner j=new StringJoiner(", ");for(ItemStack s:armorStacks(c))if(!s.isEmpty())j.add(s.getName().getString());return "БРОНЯ  "+(j.length()==0?"НЕТ":j.toString());});
   add("batch40_hotbar_selected_name","Выбранный предмет","ITEMS",c->"ВЫБРАНО  "+item(c.player.getMainHandStack()));
   add("batch40_hotbar_selected_count","Количество выбранного","ITEMS",c->"ВЫБРАНО ПРЕДМЕТОВ  "+count(c.player.getMainHandStack()));
   add("batch40_inventory_free","Свободные места","ITEMS",c->"СВОБОДНО МЕСТ  "+emptySlots(c)+"/36");
@@ -313,7 +313,8 @@ public final class VisualFeatures {
  private static int totalItems(MinecraftClient c){int n=0;for(int i=0;i<36;i++)n+=c.player.getInventory().getStack(i).getCount();return n;}
  private static int occupied(MinecraftClient c){int n=0;for(int i=0;i<36;i++)if(!c.player.getInventory().getStack(i).isEmpty())n++;return n;}
  private static int uniqueTypes(MinecraftClient c){Set<String>s=new HashSet<>();for(int i=0;i<36;i++){ItemStack st=c.player.getInventory().getStack(i);if(!st.isEmpty())s.add(st.getItem().toString());}return s.size();}
- private static int armorRemaining(MinecraftClient c){int n=0;for(ItemStack s:c.player.getArmorItems())if(s.isDamageable())n+=s.getMaxDamage()-s.getDamage();return n;}
+ private static java.util.List<ItemStack> armorStacks(MinecraftClient c){java.util.List<ItemStack> a=new ArrayList<>();for(int i=0;i<4;i++)a.add(c.player.getInventory().getStack(36+i));return a;}
+ private static int armorRemaining(MinecraftClient c){int n=0;for(ItemStack s:armorStacks(c))if(s.isDamageable())n+=s.getMaxDamage()-s.getDamage();return n;}
  private static int hotbarItems(MinecraftClient c){int n=0;for(int i=0;i<9;i++)n+=c.player.getInventory().getStack(i).getCount();return n;}
  private static int fullStacks(MinecraftClient c){int n=0;for(int i=0;i<36;i++){ItemStack s=c.player.getInventory().getStack(i);if(!s.isEmpty()&&s.getCount()==s.getMaxCount())n++;}return n;}
 }
