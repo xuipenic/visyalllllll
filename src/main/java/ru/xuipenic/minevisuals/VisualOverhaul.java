@@ -41,15 +41,15 @@ public final class VisualOverhaul {
             double pz = player.getZ() + Math.sin(angle) * radius;
             double py = player.getY() + 0.45 + Math.sin(angle * 1.7) * 0.25;
             if (VisualSettings.isEnabled("aura_crystal", false))
-                client.world.addParticle(ParticleTypes.END_ROD, false, false, px, py, pz, 0, 0.025, 0);
+                client.world.addParticleClient(ParticleTypes.END_ROD, px, py, pz, 0, 0.025, 0);
             if (VisualSettings.isEnabled("aura_soul", false))
-                client.world.addParticle(ParticleTypes.SOUL, false, false, px, py, pz, 0, 0.025, 0);
+                client.world.addParticleClient(ParticleTypes.SOUL, px, py, pz, 0, 0.025, 0);
             if (VisualSettings.isEnabled("aura_flame", false))
-                client.world.addParticle(ParticleTypes.SOUL_FIRE_FLAME, false, false, px, py, pz, 0, 0.015, 0);
+                client.world.addParticleClient(ParticleTypes.SOUL_FIRE_FLAME, px, py, pz, 0, 0.015, 0);
             if (VisualSettings.isEnabled("aura_hearts", false) && tick % 15 == 0)
-                client.world.addParticle(ParticleTypes.HEART, false, false, px, py, pz, 0, 0.02, 0);
+                client.world.addParticleClient(ParticleTypes.HEART, px, py, pz, 0, 0.02, 0);
             if (VisualSettings.isEnabled("aura_enchant", false))
-                client.world.addParticle(ParticleTypes.ENCHANT, false, false, px, py, pz, 0, 0.08, 0);
+                client.world.addParticleClient(ParticleTypes.ENCHANT, px, py, pz, 0, 0.08, 0);
         }
 
         boolean moving = Math.hypot(player.getVelocity().x, player.getVelocity().z) > 0.045;
@@ -57,26 +57,26 @@ public final class VisualOverhaul {
             double tx = player.getX() - player.getVelocity().x * 1.8;
             double tz = player.getZ() - player.getVelocity().z * 1.8;
             if (VisualSettings.isEnabled("trail_crystal", false))
-                client.world.addParticle(ParticleTypes.END_ROD, false, false, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
+                client.world.addParticleClient(ParticleTypes.END_ROD, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
             if (VisualSettings.isEnabled("trail_soul", false))
-                client.world.addParticle(ParticleTypes.SOUL, false, false, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
+                client.world.addParticleClient(ParticleTypes.SOUL, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
             if (VisualSettings.isEnabled("trail_flame", false) && player.isSprinting())
-                client.world.addParticle(ParticleTypes.FLAME, false, false, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
+                client.world.addParticleClient(ParticleTypes.FLAME, tx, player.getY() + 0.12, tz, 0, 0.025, 0);
             if (VisualSettings.isEnabled("trail_enchant", false))
-                client.world.addParticle(ParticleTypes.ENCHANT, false, false, tx, player.getY() + 0.12, tz, 0, 0.07, 0);
+                client.world.addParticleClient(ParticleTypes.ENCHANT, tx, player.getY() + 0.12, tz, 0, 0.07, 0);
         }
 
         if (VisualSettings.isEnabled("jump_effect", false) && wasOnGround && !player.isOnGround() && player.getVelocity().y > 0.05) {
             for (int i = 0; i < 12; i++) {
                 double a = Math.PI * 2.0 * i / 12.0;
-                client.world.addParticle(ParticleTypes.END_ROD, false, false, player.getX(), player.getY() + 0.08, player.getZ(),
+                client.world.addParticleClient(ParticleTypes.END_ROD, player.getX(), player.getY() + 0.08, player.getZ(),
                         Math.cos(a) * 0.12, 0.06, Math.sin(a) * 0.12);
             }
         }
         if (VisualSettings.isEnabled("landing_effect", false) && !wasOnGround && player.isOnGround()) {
             for (int i = 0; i < 20; i++) {
                 double a = Math.PI * 2.0 * i / 20.0;
-                client.world.addParticle(ParticleTypes.CLOUD, false, false, player.getX(), player.getY() + 0.05, player.getZ(),
+                client.world.addParticleClient(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.05, player.getZ(),
                         Math.cos(a) * 0.16, 0.015, Math.sin(a) * 0.16);
             }
         }
@@ -85,21 +85,21 @@ public final class VisualOverhaul {
         if (VisualSettings.isEnabled("water_entry_splash", false) && touchingWater && !wasTouchingWater) {
             for (int i = 0; i < 14; i++) {
                 double a = Math.PI * 2.0 * i / 14.0;
-                client.world.addParticle(ParticleTypes.SPLASH, false, false, player.getX(), player.getY() + 0.12, player.getZ(),
+                client.world.addParticleClient(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.12, player.getZ(),
                         Math.cos(a) * 0.12, 0.04, Math.sin(a) * 0.12);
             }
         }
         if (VisualSettings.isEnabled("water_exit_splash", false) && !touchingWater && wasTouchingWater) {
             for (int i = 0; i < 10; i++) {
                 double a = Math.PI * 2.0 * i / 10.0;
-                client.world.addParticle(ParticleTypes.SPLASH, false, false, player.getX(), player.getY() + 0.05, player.getZ(),
+                client.world.addParticleClient(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.05, player.getZ(),
                         Math.cos(a) * 0.08, 0.035, Math.sin(a) * 0.08);
             }
         }
         wasTouchingWater = touchingWater;
 
         if (VisualSettings.isEnabled("elytra_trail", false) && player.isGliding() && tick % 2 == 0) {
-            client.world.addParticle(ParticleTypes.FIREWORK, false, false,
+            client.world.addParticleClient(ParticleTypes.FIREWORK,
                     player.getX() - player.getVelocity().x * 1.5,
                     player.getY() - player.getVelocity().y * 0.4,
                     player.getZ() - player.getVelocity().z * 1.5,
@@ -110,7 +110,7 @@ public final class VisualOverhaul {
                 && client.world.getTimeOfDay() % 24000L < 23000L && tick % 12 == 0) {
             double a = Math.random() * Math.PI * 2.0;
             double r = 2.0 + Math.random() * 2.0;
-            client.world.addParticle(ParticleTypes.GLOW, false, false,
+            client.world.addParticleClient(ParticleTypes.GLOW,
                     player.getX() + Math.cos(a) * r,
                     player.getY() + 0.5 + Math.random() * 1.2,
                     player.getZ() + Math.sin(a) * r, 0, 0.008, 0);
@@ -118,7 +118,7 @@ public final class VisualOverhaul {
         if (VisualSettings.isEnabled("potion_aura", false)
                 && !player.getStatusEffects().isEmpty() && tick % 7 == 0) {
             double a = tick * 0.31;
-            client.world.addParticle(ParticleTypes.WITCH, false, false,
+            client.world.addParticleClient(ParticleTypes.WITCH,
                     player.getX() + Math.cos(a) * 0.7, player.getY() + 0.65,
                     player.getZ() + Math.sin(a) * 0.7, 0, 0.025, 0);
         }
@@ -126,19 +126,19 @@ public final class VisualOverhaul {
                 && tick % 8 == 0 && client.world.isSkyVisible(player.getBlockPos().up())) {
             double a = Math.random() * Math.PI * 2.0;
             double r = 1.0 + Math.random() * 1.5;
-            client.world.addParticle(ParticleTypes.FALLING_WATER, false, false,
+            client.world.addParticleClient(ParticleTypes.FALLING_WATER,
                     player.getX() + Math.cos(a) * r, player.getY() + 2.0,
                     player.getZ() + Math.sin(a) * r, 0, -0.08, 0);
         }
         if (VisualSettings.isEnabled("lava_sparks", false) && player.isInLava() && tick % 5 == 0) {
-            client.world.addParticle(ParticleTypes.DRIPPING_LAVA, false, false,
+            client.world.addParticleClient(ParticleTypes.DRIPPING_LAVA,
                     player.getX() + (Math.random() - 0.5) * 0.8,
                     player.getY() + 0.6,
                     player.getZ() + (Math.random() - 0.5) * 0.8, 0, 0, 0);
         }
         if (VisualSettings.isEnabled("walking_sparkles", false) && moving
                 && player.isOnGround() && tick % 9 == 0) {
-            client.world.addParticle(ParticleTypes.HAPPY_VILLAGER, false, false,
+            client.world.addParticleClient(ParticleTypes.HAPPY_VILLAGER,
                     player.getX() + (Math.random() - 0.5) * 0.5,
                     player.getY() + 0.08,
                     player.getZ() + (Math.random() - 0.5) * 0.5, 0, 0.015, 0);
@@ -148,33 +148,33 @@ public final class VisualOverhaul {
         if (moving && player.isOnGround() && tick % 6 == 0) {
             double fx = player.getX() + (Math.random() - 0.5) * 0.45;
             double fz = player.getZ() + (Math.random() - 0.5) * 0.45;
-            if (VisualSettings.isEnabled("crystal_footsteps", false)) client.world.addParticle(ParticleTypes.END_ROD, false, false, fx, player.getY()+0.08, fz, 0, 0.02, 0);
-            if (VisualSettings.isEnabled("soul_footsteps", false)) client.world.addParticle(ParticleTypes.SOUL, false, false, fx, player.getY()+0.08, fz, 0, 0.025, 0);
-            if (VisualSettings.isEnabled("heart_footsteps", false)) client.world.addParticle(ParticleTypes.HEART, false, false, fx, player.getY()+0.12, fz, 0, 0.025, 0);
-            if (VisualSettings.isEnabled("cloud_footsteps", false)) client.world.addParticle(ParticleTypes.CLOUD, false, false, fx, player.getY()+0.05, fz, 0, 0.01, 0);
-            if (VisualSettings.isEnabled("magic_footsteps", false)) client.world.addParticle(ParticleTypes.ENCHANT, false, false, fx, player.getY()+0.12, fz, 0, 0.05, 0);
+            if (VisualSettings.isEnabled("crystal_footsteps", false)) client.world.addParticleClient(ParticleTypes.END_ROD, fx, player.getY()+0.08, fz, 0, 0.02, 0);
+            if (VisualSettings.isEnabled("soul_footsteps", false)) client.world.addParticleClient(ParticleTypes.SOUL, fx, player.getY()+0.08, fz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("heart_footsteps", false)) client.world.addParticleClient(ParticleTypes.HEART, fx, player.getY()+0.12, fz, 0, 0.025, 0);
+            if (VisualSettings.isEnabled("cloud_footsteps", false)) client.world.addParticleClient(ParticleTypes.CLOUD, fx, player.getY()+0.05, fz, 0, 0.01, 0);
+            if (VisualSettings.isEnabled("magic_footsteps", false)) client.world.addParticleClient(ParticleTypes.ENCHANT, fx, player.getY()+0.12, fz, 0, 0.05, 0);
         }
         if (VisualSettings.isEnabled("sprint_crit", false) && moving && player.isSprinting() && tick % 4 == 0)
-            client.world.addParticle(ParticleTypes.CRIT, false, false, player.getX()-player.getVelocity().x, player.getY()+0.2, player.getZ()-player.getVelocity().z, 0, 0.025, 0);
+            client.world.addParticleClient(ParticleTypes.CRIT, player.getX()-player.getVelocity().x, player.getY()+0.2, player.getZ()-player.getVelocity().z, 0, 0.025, 0);
         if (VisualSettings.isEnabled("swim_bubbles", false) && player.isSwimming() && tick % 3 == 0)
-            client.world.addParticle(ParticleTypes.BUBBLE, false, false, player.getX(), player.getY()+0.35, player.getZ(), 0, 0.06, 0);
+            client.world.addParticleClient(ParticleTypes.BUBBLE, player.getX(), player.getY()+0.35, player.getZ(), 0, 0.06, 0);
         if (VisualSettings.isEnabled("water_surface_sparkles", false) && player.isTouchingWater() && tick % 8 == 0)
-            client.world.addParticle(ParticleTypes.SPLASH, false, false, player.getX()+(Math.random()-0.5), player.getY()+0.75, player.getZ()+(Math.random()-0.5), 0, 0.015, 0);
+            client.world.addParticleClient(ParticleTypes.SPLASH, player.getX()+(Math.random()-0.5), player.getY()+0.75, player.getZ()+(Math.random()-0.5), 0, 0.015, 0);
         if (VisualSettings.isEnabled("night_glow_ring", false) && client.world.getTimeOfDay()%24000L > 13000L && client.world.getTimeOfDay()%24000L < 23000L && tick%7==0) {
             double a=tick*0.22;
-            client.world.addParticle(ParticleTypes.GLOW, false, false, player.getX()+Math.cos(a)*0.85, player.getY()+0.5+Math.sin(a*1.3)*0.25, player.getZ()+Math.sin(a)*0.85, 0, 0.015, 0);
+            client.world.addParticleClient(ParticleTypes.GLOW, player.getX()+Math.cos(a)*0.85, player.getY()+0.5+Math.sin(a*1.3)*0.25, player.getZ()+Math.sin(a)*0.85, 0, 0.015, 0);
         }
         if (VisualSettings.isEnabled("landing_hearts", false) && !wasOnGround && player.isOnGround() && tick%2==0)
-            for(int i=0;i<6;i++) client.world.addParticle(ParticleTypes.HEART, false, false, player.getX()+(Math.random()-0.5)*0.8, player.getY()+0.15, player.getZ()+(Math.random()-0.5)*0.8, 0, 0.04, 0);
+            for(int i=0;i<6;i++) client.world.addParticleClient(ParticleTypes.HEART, player.getX()+(Math.random()-0.5)*0.8, player.getY()+0.15, player.getZ()+(Math.random()-0.5)*0.8, 0, 0.04, 0);
 
         wasOnGround = player.isOnGround();
 
         if (VisualSettings.isEnabled("water_bubbles", false) && player.isSubmergedInWater() && tick % 3 == 0) {
-            client.world.addParticle(ParticleTypes.BUBBLE, false, false, player.getX(), player.getY() + 0.4, player.getZ(),
+            client.world.addParticleClient(ParticleTypes.BUBBLE, player.getX(), player.getY() + 0.4, player.getZ(),
                     (Math.random() - 0.5) * 0.04, 0.06, (Math.random() - 0.5) * 0.04);
         }
         if (VisualSettings.isEnabled("sprint_sparks", false) && player.isSprinting() && moving && tick % 3 == 0) {
-            client.world.addParticle(ParticleTypes.ELECTRIC_SPARK, false, false,
+            client.world.addParticleClient(ParticleTypes.ELECTRIC_SPARK,
                     player.getX() - player.getVelocity().x, player.getY() + 0.15,
                     player.getZ() - player.getVelocity().z, 0, 0.015, 0);
         }
@@ -186,7 +186,7 @@ public final class VisualOverhaul {
         if (VisualSettings.isEnabled("ambient_aura", false) && tick % 4 == 0) {
             double angle = tick * 0.19;
             double radius = 0.62;
-            client.world.addParticle(ParticleTypes.END_ROD, false, false,
+            client.world.addParticleClient(ParticleTypes.END_ROD,
                     player.getX() + Math.cos(angle) * radius,
                     player.getY() + 0.35 + (tick % 12) * 0.07,
                     player.getZ() + Math.sin(angle) * radius,
@@ -196,7 +196,7 @@ public final class VisualOverhaul {
         if (VisualSettings.isEnabled("footstep_trail", false)
                 && player.isOnGround() && player.isSprinting()
                 && Math.hypot(player.getVelocity().x, player.getVelocity().z) > 0.04 && tick % 5 == 0) {
-            client.world.addParticle(ParticleTypes.CLOUD, false, false,
+            client.world.addParticleClient(ParticleTypes.CLOUD,
                     player.getX(), player.getY() + 0.08, player.getZ(),
                     0, 0.015, 0);
         }
@@ -208,7 +208,7 @@ public final class VisualOverhaul {
         if (player.hurtTime > previousHurtTime && player.hurtTime > 0 && VisualSettings.isEnabled("damage_stars", false)) {
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * 2.0 * i / 8.0;
-                client.world.addParticle(ParticleTypes.CRIT, false, false, player.getX(), player.getY() + 0.9, player.getZ(), Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.12);
+                client.world.addParticleClient(ParticleTypes.CRIT, player.getX(), player.getY() + 0.9, player.getZ(), Math.cos(a) * 0.12, 0.08, Math.sin(a) * 0.12);
             }
         }
         previousHurtTime = player.hurtTime;
