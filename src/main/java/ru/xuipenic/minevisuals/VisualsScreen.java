@@ -17,12 +17,38 @@ public class VisualsScreen extends Screen {
     private String selectedTab = "HUD";
     private int panelX, panelY, panelWidth, panelHeight, scroll;
     private int sidebarWidth = 184;
+    private boolean compact;
+
+    private int navRowHeight() { return compact ? 22 : 55; }
+    private int navStart() { return panelY + (compact ? 76 : 108); }
+    private int cardTop() { return panelY + (compact ? 112 : 154); }
+    private int cardHeight() { return compact ? 48 : 62; }
+    private int rowGap() { return compact ? 7 : 10; }
+    private int rowsVisible() {
+        int available = panelY + panelHeight - (compact ? 42 : 78) - cardTop();
+        return Math.max(1, (available + rowGap()) / (cardHeight() + rowGap()));
+    }
+    private int cardWidth() {
+        int columns = compact ? 1 : 2;
+        return Math.max(90, (contentWidth() - (columns - 1) * 14) / columns);
+    }
+    private String fitText(String value, int maxWidth) {
+        if (maxWidth <= 0) return "";
+        String result = value;
+        while (!result.isEmpty() && textRenderer.getWidth(result) > maxWidth)
+            result = result.substring(0, result.length() - 1);
+        if (!result.equals(value) && result.length() > 1)
+            result = result.substring(0, result.length() - 1) + "…";
+        return result;
+    }
 
     public VisualsScreen() { super(Text.literal("MINE VISUALS — настройки")); }
 
     @Override protected void init() {
-        panelWidth = Math.min(1080, width - 28);
-        panelHeight = Math.min(650, height - 24);
+        compact = width < 760 || height < 520;
+        panelWidth = Math.max(1, Math.min(1080, width - (compact ? 12 : 28)));
+        panelHeight = Math.max(1, Math.min(650, height - (compact ? 12 : 24)));
+        sidebarWidth = compact ? Math.min(154, Math.max(116, panelWidth / 3)) : 184;
         panelX = (width - panelWidth) / 2;
         panelY = (height - panelHeight) / 2;
         scroll = 0;
@@ -217,13 +243,8 @@ public class VisualsScreen extends Screen {
         };
     }
 
-    private int contentX() { return panelX + sidebarWidth + 28; }
-    private int contentWidth() { return panelWidth - sidebarWidth - 54; }
-    private int cardTop() { return panelY + 154; }
-    private int cardHeight() { return 62; }
-    private int rowGap() { return 10; }
-    private int rowsVisible() { return Math.max(1, (panelHeight - 238) / (cardHeight() + rowGap())); }
-    private int cardWidth() { return (contentWidth() - 14) / 2; }
+    private int contentX() { return panelX + sidebarWidth + (compact ? 12 : 28); }
+    private int contentWidth() { return Math.max(80, panelX + panelWidth - 18 - contentX()); }
 
     @Override public void render(DrawContext ctx, int mx, int my, float delta) {
         // Original emerald ClickGUI layout: sidebar, compact header, module cards and status footer.
@@ -231,62 +252,91 @@ public class VisualsScreen extends Screen {
         rounded(ctx, panelX, panelY, panelWidth, panelHeight, 11, 0xFF101713);
         ctx.fill(panelX, panelY, panelX + panelWidth, panelY + 3, GREEN);
         rounded(ctx, panelX + 4, panelY + 4, sidebarWidth + 2, panelHeight - 8, 9, 0xFF0B110E);
-        ctx.fill(panelX + sidebarWidth, panelY + 66, panelX + sidebarWidth + 1, panelY + panelHeight - 20, 0xFF26372E);
+        ctx.fill(panelX + sidebarWidth, panelY + 12, panelX + sidebarWidth + 1, panelY + panelHeight - 12, 0xFF26372E);
 
         // Brand block
-        rounded(ctx, panelX + 22, panelY + 22, 30, 30, 8, 0xFF1C4A34);
-        ctx.drawTextWithShadow(textRenderer, "M", panelX + 32, panelY + 31, GREEN);
-        ctx.drawTextWithShadow(textRenderer, "MINE VISUALS", panelX + 64, panelY + 25, WHITE);
-        ctx.drawText(textRenderer, "EMERALD  •  1.21.11", panelX + 64, panelY + 42, MUTED, false);
-
-        // Sidebar categories
-        ctx.drawText(textRenderer, "КАТЕГОРИИ", panelX + 22, panelY + 88, 0xFF64786D, false);
+        if (compact) {
+            rounded(ctx, panelX + 12, panelY + 12, 24, 24, 7, 0xFF1C4A34);
+            ctx.drawTextWithShadow(textRenderer, "M", panelX + 20, panelY + 20, GREEN);
+            ctx.drawTextWithShadow(textRenderer, "MINE VISUALS", panelX + 44, panelY + 13, WHITE);
+            ctx.drawText(textRenderer, "EMERALD  •  1.21.11", panelX + 44, panelY + 27, MUTED, false);
+            ctx.drawText(textRenderer, "КАТЕГОРИИ", panelX + 12, panelY + 48, 0xFF64786D, false);
+        } else {
+            rounded(ctx, panelX + 22, panelY + 22, 30, 30, 8, 0xFF1C4A34);
+            ctx.drawTextWithShadow(textRenderer, "M", panelX + 32, panelY + 31, GREEN);
+            ctx.drawTextWithShadow(textRenderer, "MINE VISUALS", panelX + 64, panelY + 25, WHITE);
+            ctx.drawText(textRenderer, "EMERALD  •  1.21.11", panelX + 64, panelY + 42, MUTED, false);
+            ctx.drawText(textRenderer, "КАТЕГОРИИ", panelX + 22, panelY + 88, 0xFF64786D, false);
+        }
         for (int i = 0; i < TABS.length; i++) {
-            int y = panelY + 108 + i * 55;
+            int y = navStart() + i * navRowHeight();
+            int itemHeight = compact ? 19 : 44;
             boolean selected = selectedTab.equals(TABS[i]);
-            boolean hover = mx >= panelX + 12 && mx <= panelX + sidebarWidth - 12 && my >= y && my <= y + 44;
+            boolean hover = mx >= panelX + 7 && mx <= panelX + sidebarWidth - 7 && my >= y && my <= y + itemHeight;
             if (selected) {
-                rounded(ctx, panelX + 12, y, sidebarWidth - 24, 44, 8, 0xFF1B3829);
-                ctx.fill(panelX + 12, y + 5, panelX + 15, y + 39, GREEN);
-            } else if (hover) rounded(ctx, panelX + 12, y, sidebarWidth - 24, 44, 8, 0xFF17221B);
-            ctx.drawTextWithShadow(textRenderer, TAB_NAMES[i], panelX + 28, y + 9, selected ? GREEN : WHITE);
-            ctx.drawText(textRenderer, TAB_HINTS[i], panelX + 28, y + 25, MUTED, false);
+                rounded(ctx, panelX + 7, y, sidebarWidth - 14, itemHeight, 6, 0xFF1B3829);
+                ctx.fill(panelX + 7, y + 3, panelX + 10, y + itemHeight - 3, GREEN);
+            } else if (hover) rounded(ctx, panelX + 7, y, sidebarWidth - 14, itemHeight, 6, 0xFF17221B);
+            ctx.drawTextWithShadow(textRenderer, fitText(TAB_NAMES[i], sidebarWidth - (compact ? 27 : 36)),
+                panelX + (compact ? 17 : 28), y + (compact ? 5 : 9), selected ? GREEN : WHITE);
+            if (!compact)
+                ctx.drawText(textRenderer, fitText(TAB_HINTS[i], sidebarWidth - 38), panelX + 28, y + 25, MUTED, false);
         }
 
         // Main header
         int cx = contentX();
-        ctx.drawTextWithShadow(textRenderer, categoryName(), cx, panelY + 25, WHITE);
-        ctx.drawText(textRenderer, "Настрой визуальные модули под себя", cx, panelY + 44, MUTED, false);
-        ctx.fill(panelX + sidebarWidth + 28, panelY + 68, panelX + panelWidth - 26, panelY + 69, 0xFF293A30);
-        rounded(ctx, panelX + panelWidth - 164, panelY + 24, 136, 27, 8, 0xFF1A3024);
-        ctx.drawTextWithShadow(textRenderer, "●  " + activeCount() + " ВКЛЮЧЕНО", panelX + panelWidth - 153, panelY + 33, GREEN);
+        int badgeWidth = compact ? 96 : 136;
+        int badgeX = panelX + panelWidth - badgeWidth - 12;
+        ctx.drawTextWithShadow(textRenderer, fitText(categoryName(), Math.max(50, badgeX - cx - 12)), cx,
+            panelY + (compact ? 15 : 25), WHITE);
+        if (!compact)
+            ctx.drawText(textRenderer, "Настрой визуальные модули под себя", cx, panelY + 44, MUTED, false);
+        ctx.fill(cx, panelY + (compact ? 39 : 68), panelX + panelWidth - 14,
+            panelY + (compact ? 40 : 69), 0xFF293A30);
+        rounded(ctx, badgeX, panelY + (compact ? 10 : 24), badgeWidth, compact ? 22 : 27, 8, 0xFF1A3024);
+        ctx.drawTextWithShadow(textRenderer, (compact ? "+ " : "●  ") + activeCount() + " ВКЛ.",
+            badgeX + 8, panelY + (compact ? 17 : 33), GREEN);
 
         List<VisualFeatures.Feature> features = visible();
         int top = cardTop(), cw = cardWidth(), rowH = cardHeight() + rowGap(), rows = rowsVisible();
-        int maxScroll = Math.max(0, (features.size() + 1) / 2 - rows);
+        int columns = compact ? 1 : 2;
+        int maxScroll = Math.max(0, (features.size() + columns - 1) / columns - rows);
         scroll = Math.max(0, Math.min(scroll, maxScroll));
 
         for (int i = 0; i < features.size(); i++) {
-            int row = i / 2;
+            int row = i / columns;
             if (row < scroll || row >= scroll + rows) continue;
             var feature = features.get(i);
-            int col = i % 2, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
+            int col = i % columns, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
             boolean enabled = feature.id().equals("music_toggle") ? MusicPlayer.isPlaying() : VisualSettings.isEnabled(feature.id(), defaultEnabled(feature.id()));
             boolean hover = mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight();
             rounded(ctx, x, y, cw, cardHeight(), 9, hover ? 0xFF24382C : 0xFF1A2921);
             ctx.fill(x, y, x + 3, y + cardHeight(), enabled ? GREEN : 0xFF3A4A40);
-            ctx.drawTextWithShadow(textRenderer, russianName(feature), x + 15, y + 15, WHITE);
-            ctx.drawText(textRenderer, feature.id().equals("music_toggle") ? (enabled ? "Сейчас играет — нажми для паузы" : "Пауза — нажми для воспроизведения") : (enabled ? "Модуль активен" : "Модуль выключен"), x + 15, y + 36, MUTED, false);
-            int tx = x + cw - 53;
-            rounded(ctx, tx, y + 20, 40, 21, 10, enabled ? 0xFF287C55 : 0xFF3A4940);
-            int knob = enabled ? tx + 23 : tx + 3;
-            rounded(ctx, knob, y + 23, 14, 15, 7, 0xFFEAF5EE);
+            int tx = x + cw - 47;
+            int titleMax = Math.max(24, tx - (x + 15) - 9);
+            ctx.drawTextWithShadow(textRenderer, fitText(russianName(feature), titleMax),
+                x + 15, y + (compact ? 8 : 15), WHITE);
+            String description = feature.id().equals("music_toggle")
+                ? (enabled ? "Играет — нажми для паузы" : "Пауза — нажми для запуска")
+                : (enabled ? "Модуль активен" : "Модуль выключен");
+            ctx.drawText(textRenderer, fitText(description, Math.max(24, tx - x - 22)),
+                x + 15, y + (compact ? 27 : 36), MUTED, false);
+            rounded(ctx, tx, y + (compact ? 13 : 20), 36, compact ? 20 : 21, 10,
+                enabled ? 0xFF287C55 : 0xFF3A4940);
+            int knob = enabled ? tx + 20 : tx + 3;
+            rounded(ctx, knob, y + (compact ? 16 : 23), 14, compact ? 14 : 15, 7, 0xFFEAF5EE);
         }
 
-        int footerY = panelY + panelHeight - 48;
-        ctx.fill(panelX + sidebarWidth + 28, footerY, panelX + panelWidth - 26, footerY + 1, 0xFF293A30);
-        ctx.drawTextWithShadow(textRenderer, "MINE VISUALS  •  VISUAL CLIENT", panelX + sidebarWidth + 28, footerY + 17, GREEN);
-        ctx.drawText(textRenderer, "Колёсико мыши — прокрутка     Right Shift — закрыть", panelX + panelWidth - 360, footerY + 17, MUTED, false);
+        int footerY = panelY + panelHeight - (compact ? 28 : 48);
+        ctx.fill(cx, footerY, panelX + panelWidth - 14, footerY + 1, 0xFF293A30);
+        if (compact) {
+            ctx.drawText(textRenderer, "Колесо — прокрутка  •  Right Shift — выход",
+                cx, footerY + 9, MUTED, false);
+        } else {
+            ctx.drawTextWithShadow(textRenderer, "MINE VISUALS  •  VISUAL CLIENT", cx, footerY + 17, GREEN);
+            ctx.drawText(textRenderer, "Колёсико мыши — прокрутка     Right Shift — закрыть",
+                panelX + panelWidth - 360, footerY + 17, MUTED, false);
+        }
         super.render(ctx, mx, my, delta);
     }
 
@@ -296,17 +346,19 @@ public class VisualsScreen extends Screen {
         int button = click.button();
         if (button == 0) {
             for (int i = 0; i < TABS.length; i++) {
-                int y = panelY + 108 + i * 55;
-                if (mx >= panelX + 12 && mx <= panelX + sidebarWidth - 12 && my >= y && my <= y + 44) {
+                int y = navStart() + i * navRowHeight();
+                int itemHeight = compact ? 19 : 44;
+                if (mx >= panelX + 7 && mx <= panelX + sidebarWidth - 7 && my >= y && my <= y + itemHeight) {
                     selectedTab = TABS[i]; scroll = 0; return true;
                 }
             }
             List<VisualFeatures.Feature> features = visible();
             int cx = contentX(), top = cardTop(), cw = cardWidth(), rowH = cardHeight() + rowGap(), rows = rowsVisible();
+            int columns = compact ? 1 : 2;
             for (int i = 0; i < features.size(); i++) {
-                int row = i / 2;
+                int row = i / columns;
                 if (row < scroll || row >= scroll + rows) continue;
-                int col = i % 2, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
+                int col = i % columns, x = cx + col * (cw + 14), y = top + (row - scroll) * rowH;
                 if (mx >= x && mx <= x + cw && my >= y && my <= y + cardHeight()) {
                     var f = features.get(i);
                     if (f.id().equals("music_toggle")) MusicPlayer.toggle();
@@ -319,7 +371,8 @@ public class VisualsScreen extends Screen {
     }
 
     @Override public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
-        int max = Math.max(0, (visible().size() + 1) / 2 - rowsVisible());
+        int columns = compact ? 1 : 2;
+        int max = Math.max(0, (visible().size() + columns - 1) / columns - rowsVisible());
         scroll = Math.max(0, Math.min(max, scroll - (int)Math.signum(vertical)));
         return true;
     }
