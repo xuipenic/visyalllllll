@@ -237,6 +237,8 @@ public final class VisualFeatures {
   add("fullbright","Повышенная яркость","GAMEPLAY",c->"Поднимает гамму клиента до максимума");
   add("sprint_lock","Фиксация бега","GAMEPLAY",c->"G — переключить фиксацию бега");
   add("zoom_hold","Приближение камеры","GAMEPLAY",c->"Удерживай C для приближения");
+  add("auto_clicker_left","Автокликер ЛКМ","GAMEPLAY",c->"Автоповтор левой кнопки — удерживай ЛКМ");
+  add("auto_clicker_right","Автокликер ПКМ","GAMEPLAY",c->"Автоповтор правой кнопки — удерживай ПКМ");
 
   add("batch40_world_seed","Сид мира","WORLD",c->"СИД МИРА  НЕДОСТУПЕН В КЛИЕНТЕ");
   add("batch40_spawn_distance","Расстояние до спавна","WORLD",c->"ДО СПАВНА  "+String.format(Locale.ROOT,"%.1f",Math.sqrt(Math.pow(c.player.getX()-c.world.getSpawnPoint().getPos().getX()-0.5,2)+Math.pow(c.player.getZ()-c.world.getSpawnPoint().getPos().getZ()-0.5,2))));
