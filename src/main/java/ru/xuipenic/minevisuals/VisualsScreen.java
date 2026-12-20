@@ -71,6 +71,8 @@ public class VisualsScreen extends Screen {
             case "fullbright" -> "Повышенная яркость";
             case "sprint_lock" -> "Фиксация бега";
             case "zoom_hold" -> "Приближение камеры";
+            case "auto_clicker_left" -> "Автокликер ЛКМ";
+            case "auto_clicker_right" -> "Автокликер ПКМ";
             case "aura_crystal" -> "Кристальная аура"; case "aura_soul" -> "Духовная аура";
             case "aura_flame" -> "Огненная аура"; case "aura_hearts" -> "Сердечная аура";
             case "aura_enchant" -> "Магическая аура"; case "trail_crystal" -> "Кристальный след";
