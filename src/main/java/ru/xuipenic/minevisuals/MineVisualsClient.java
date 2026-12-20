@@ -100,6 +100,7 @@ public class MineVisualsClient implements ClientModInitializer {
     if(VisualSettings.isEnabled("fullbright",false))client.options.getGamma().setValue(16.0);else client.options.getGamma().setValue(originalGamma);
    }
    if(VisualSettings.hudEditor && client.player!=null && org.lwjgl.glfw.GLFW.glfwGetMouseButton(client.getWindow().getHandle(),GLFW.GLFW_MOUSE_BUTTON_LEFT)==GLFW.GLFW_PRESS){int sw=client.getWindow().getScaledWidth(),sh=client.getWindow().getScaledHeight();VisualSettings.hudX=(int)(client.mouse.getX()*sw/client.getWindow().getWidth());VisualSettings.hudY=(int)(client.mouse.getY()*sh/client.getWindow().getHeight());}
+   AutoClicker.tick(client);
    KillEffects.tick(client);
    VisualOverhaul.tick(client);
   });
