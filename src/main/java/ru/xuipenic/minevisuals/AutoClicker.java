@@ -1,9 +1,11 @@
 package ru.xuipenic.minevisuals;
 
 import net.minecraft.client.MinecraftClient;
-import org.lwjgl.glfw.GLFW;
 
-/** Hold-to-click helper for the left and right mouse buttons. */
+/**
+ * Automatic clicker: enabled buttons repeat without holding the physical mouse button.
+ * Clicking is paused while a GUI is open or the game window is unfocused.
+ */
 public final class AutoClicker {
     private static final int CLICKS_PER_SECOND = 8;
     private static final long CLICK_INTERVAL_NS = 1_000_000_000L / CLICKS_PER_SECOND;
@@ -20,11 +22,9 @@ public final class AutoClicker {
         }
 
         long now = System.nanoTime();
-        long window = client.getWindow().getHandle();
 
-        if (VisualSettings.isEnabled("auto_clicker_left", false)
-                && GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS) {
-            if (now >= nextLeftClick) {
+        if (VisualSettings.isEnabled("auto_clicker_left", false)) {
+            if (nextLeftClick == 0L || now >= nextLeftClick) {
                 client.doAttack();
                 nextLeftClick = now + CLICK_INTERVAL_NS;
             }
@@ -32,9 +32,8 @@ public final class AutoClicker {
             nextLeftClick = 0L;
         }
 
-        if (VisualSettings.isEnabled("auto_clicker_right", false)
-                && GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS) {
-            if (now >= nextRightClick) {
+        if (VisualSettings.isEnabled("auto_clicker_right", false)) {
+            if (nextRightClick == 0L || now >= nextRightClick) {
                 client.doItemUse();
                 nextRightClick = now + CLICK_INTERVAL_NS;
             }
