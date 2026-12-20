@@ -5,6 +5,7 @@
   "name": "MINE VISUALS 100 — Русская версия",
   "description": "Косметические визуальные модули и настраиваемый HUD для Minecraft.",
   "environment": "client",
+  "accessWidener": "minevisuals.accesswidener",
   "entrypoints": {
     "client": ["ru.xuipenic.minevisuals.MineVisualsClient"]
   },
